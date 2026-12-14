@@ -1,0 +1,253 @@
+﻿# 皇帝廟號諡號 MOD - 推薦演算法與套用效果
+
+# 根據先帝生前經歷（活動數、殺人數、性格、惡性特質）計算三組推薦方案：
+# rec1: 最貼合史實功過的主推薦
+# rec2: 偏重功業與宗室體面的褒揚方案
+# rec3: 史官直筆 / 嚴格考評方案
+etpn_calculate_recommendations_effect = {
+	# 1. 若為開國初代皇帝
+	if = {
+		limit = { scope:deceased_emperor = { etpn_is_dynasty_founder_trigger = yes } }
+		if = {
+			limit = {
+				var:etpn_stat_tyranny >= 45
+				scope:deceased_emperor = { etpn_has_severe_malignant_trait_trigger = yes }
+			}
+			# 開國但極度暴虐（如秦始皇/隋煬帝混合型）
+			set_variable = { name = etpn_rec1_temple value = flag:gaozu }
+			set_variable = { name = etpn_rec1_post value = flag:wulie }
+			set_variable = { name = etpn_rec2_temple value = flag:taizu }
+			set_variable = { name = etpn_rec2_post value = flag:gao }
+			set_variable = { name = etpn_rec3_temple value = flag:none }
+			set_variable = { name = etpn_rec3_post value = flag:li }
+		}
+		else_if = {
+			limit = {
+				var:etpn_stat_civil >= var:etpn_stat_martial
+			}
+			set_variable = { name = etpn_rec1_temple value = flag:gaozu }
+			set_variable = { name = etpn_rec1_post value = flag:wen }
+			set_variable = { name = etpn_rec2_temple value = flag:taizu }
+			set_variable = { name = etpn_rec2_post value = flag:shengwen }
+			set_variable = { name = etpn_rec3_temple value = flag:taizu }
+			set_variable = { name = etpn_rec3_post value = flag:gao }
+		}
+		else = {
+			set_variable = { name = etpn_rec1_temple value = flag:taizu }
+			set_variable = { name = etpn_rec1_post value = flag:wu }
+			set_variable = { name = etpn_rec2_temple value = flag:taizu }
+			set_variable = { name = etpn_rec2_post value = flag:shenwu }
+			set_variable = { name = etpn_rec3_temple value = flag:gaozu }
+			set_variable = { name = etpn_rec3_post value = flag:lie }
+		}
+	}
+	# 2. 昏暴失德型（高惡性特質 / 嗜殺 / 奢靡無度）
+	else_if = {
+		limit = {
+			OR = {
+				var:etpn_stat_tyranny >= 55
+				AND = {
+					var:etpn_stat_kills >= 25
+					scope:deceased_emperor = { etpn_has_severe_malignant_trait_trigger = yes }
+				}
+			}
+		}
+		if = {
+			limit = {
+				var:etpn_stat_activities >= 15
+				scope:deceased_emperor = { NOT = { scope:deceased_emperor = { has_trait = diligent } } }
+			}
+			# 奢靡荒怠 -> 煬 / 荒 / 靈
+			set_variable = { name = etpn_rec1_temple value = flag:none }
+			set_variable = { name = etpn_rec1_post value = flag:yang }
+			set_variable = { name = etpn_rec2_temple value = flag:xizong }
+			set_variable = { name = etpn_rec2_post value = flag:ling }
+			set_variable = { name = etpn_rec3_temple value = flag:none }
+			set_variable = { name = etpn_rec3_post value = flag:huangyang }
+		}
+		else_if = {
+			limit = { var:etpn_stat_kills >= 20 }
+			# 嗜殺暴虐 -> 厲 / 虐 / 幽厲
+			set_variable = { name = etpn_rec1_temple value = flag:none }
+			set_variable = { name = etpn_rec1_post value = flag:li }
+			set_variable = { name = etpn_rec2_temple value = flag:aizong }
+			set_variable = { name = etpn_rec2_post value = flag:li_perverse }
+			set_variable = { name = etpn_rec3_temple value = flag:none }
+			set_variable = { name = etpn_rec3_post value = flag:youli }
+		}
+		else = {
+			# 昏庸失政 -> 幽 / 昏 / 亂
+			set_variable = { name = etpn_rec1_temple value = flag:none }
+			set_variable = { name = etpn_rec1_post value = flag:you }
+			set_variable = { name = etpn_rec2_temple value = flag:huaizong }
+			set_variable = { name = etpn_rec2_post value = flag:huai }
+			set_variable = { name = etpn_rec3_temple value = flag:none }
+			set_variable = { name = etpn_rec3_post value = flag:hun }
+		}
+	}
+	# 3. 顯著負面或平庸帶過失（中下評分）
+	else_if = {
+		limit = {
+			OR = {
+				var:etpn_stat_tyranny >= 30
+				var:etpn_stat_malignant >= 3
+			}
+		}
+		if = {
+			limit = { var:etpn_stat_martial >= 35 }
+			# 剛愎好戰但有武功 -> 毅宗/莊/威
+			set_variable = { name = etpn_rec1_temple value = flag:yizong }
+			set_variable = { name = etpn_rec1_post value = flag:lie }
+			set_variable = { name = etpn_rec2_temple value = flag:shizong }
+			set_variable = { name = etpn_rec2_post value = flag:wei }
+			set_variable = { name = etpn_rec3_temple value = flag:dezong }
+			set_variable = { name = etpn_rec3_post value = flag:dao }
+		}
+		else = {
+			# 政局動盪或失德 -> 懷/哀/思/僖
+			set_variable = { name = etpn_rec1_temple value = flag:sizong }
+			set_variable = { name = etpn_rec1_post value = flag:ai }
+			set_variable = { name = etpn_rec2_temple value = flag:huizong }
+			set_variable = { name = etpn_rec2_post value = flag:gong }
+			set_variable = { name = etpn_rec3_temple value = flag:none }
+			set_variable = { name = etpn_rec3_post value = flag:min }
+		}
+	}
+	# 4. 功業顯赫（高文治且高武功）
+	else_if = {
+		limit = {
+			var:etpn_stat_civil >= 45
+			var:etpn_stat_martial >= 45
+		}
+		set_variable = { name = etpn_rec1_temple value = flag:taizong }
+		set_variable = { name = etpn_rec1_post value = flag:wen }
+		set_variable = { name = etpn_rec2_temple value = flag:shengzu }
+		set_variable = { name = etpn_rec2_post value = flag:renxiao }
+		set_variable = { name = etpn_rec3_temple value = flag:shizong }
+		set_variable = { name = etpn_rec3_post value = flag:xuanming }
+	}
+	# 5. 武功卓著（武功遠高於文治）
+	else_if = {
+		limit = {
+			var:etpn_stat_martial >= 40
+		}
+		if = {
+			limit = { var:etpn_stat_kills >= 12 }
+			set_variable = { name = etpn_rec1_temple value = flag:chengzu }
+			set_variable = { name = etpn_rec1_post value = flag:shenwu }
+			set_variable = { name = etpn_rec2_temple value = flag:shizu }
+			set_variable = { name = etpn_rec2_post value = flag:wulie }
+			set_variable = { name = etpn_rec3_temple value = flag:suzong }
+			set_variable = { name = etpn_rec3_post value = flag:wei }
+		}
+		else = {
+			set_variable = { name = etpn_rec1_temple value = flag:shizu }
+			set_variable = { name = etpn_rec1_post value = flag:wu }
+			set_variable = { name = etpn_rec2_temple value = flag:taizong }
+			set_variable = { name = etpn_rec2_post value = flag:zhuang }
+			set_variable = { name = etpn_rec3_temple value = flag:xingzong }
+			set_variable = { name = etpn_rec3_post value = flag:yi }
+		}
+	}
+	# 6. 文治仁德（文治高、殺戮少、性格端方）
+	else_if = {
+		limit = {
+			var:etpn_stat_civil >= 40
+		}
+		if = {
+			limit = {
+				OR = {
+					scope:deceased_emperor = { has_trait = compassionate }
+					scope:deceased_emperor = { has_trait = generous }
+				}
+				var:etpn_stat_kills <= 5
+			}
+			set_variable = { name = etpn_rec1_temple value = flag:renzong }
+			set_variable = { name = etpn_rec1_post value = flag:renxiao }
+			set_variable = { name = etpn_rec2_temple value = flag:xiaozong }
+			set_variable = { name = etpn_rec2_post value = flag:wenjing }
+			set_variable = { name = etpn_rec3_temple value = flag:hezong }
+			set_variable = { name = etpn_rec3_post value = flag:kang }
+		}
+		else_if = {
+			limit = {
+				OR = {
+					scope:deceased_emperor = { has_trait = diligent }
+					scope:deceased_emperor = { has_trait = just }
+					scope:deceased_emperor = { has_trait = administrator }
+				}
+			}
+			set_variable = { name = etpn_rec1_temple value = flag:xuanzong }
+			set_variable = { name = etpn_rec1_post value = flag:xiaowen }
+			set_variable = { name = etpn_rec2_temple value = flag:xianzong }
+			set_variable = { name = etpn_rec2_post value = flag:ming }
+			set_variable = { name = etpn_rec3_temple value = flag:wenzong }
+			set_variable = { name = etpn_rec3_post value = flag:xian }
+		}
+		else = {
+			set_variable = { name = etpn_rec1_temple value = flag:wenzong }
+			set_variable = { name = etpn_rec1_post value = flag:wen }
+			set_variable = { name = etpn_rec2_temple value = flag:mingzong }
+			set_variable = { name = etpn_rec2_post value = flag:jing }
+			set_variable = { name = etpn_rec3_temple value = flag:zhangzong }
+			set_variable = { name = etpn_rec3_post value = flag:zhe }
+		}
+	}
+	# 7. 守成平庸（無大功亦無大過）
+	else = {
+		if = {
+			limit = { var:etpn_stat_activities >= 10 }
+			set_variable = { name = etpn_rec1_temple value = flag:muzong }
+			set_variable = { name = etpn_rec1_post value = flag:he }
+			set_variable = { name = etpn_rec2_temple value = flag:gaozong }
+			set_variable = { name = etpn_rec2_post value = flag:kang }
+			set_variable = { name = etpn_rec3_temple value = flag:ningzong }
+			set_variable = { name = etpn_rec3_post value = flag:shun }
+		}
+		else = {
+			set_variable = { name = etpn_rec1_temple value = flag:shunzong }
+			set_variable = { name = etpn_rec1_post value = flag:gongshun }
+			set_variable = { name = etpn_rec2_temple value = flag:dingzong }
+			set_variable = { name = etpn_rec2_post value = flag:an }
+			set_variable = { name = etpn_rec3_temple value = flag:jianzong }
+			set_variable = { name = etpn_rec3_post value = flag:jian }
+		}
+	}
+}
+
+# 套用指定廟號與諡號至先帝 (於 deceased_emperor scope 執行，使用靜態 nickname 確保死後永久保留)
+etpn_apply_honorific_effect = {
+	etpn_give_static_nickname_effect = {
+		TEMPLE = $TEMPLE$
+		POST = $POST$
+	}
+}
+
+# AI 自動套用主推薦
+etpn_apply_primary_recommendation_effect = {
+	if = {
+		limit = {
+			has_variable = etpn_rec1_temple
+			has_variable = etpn_rec1_post
+		}
+		etpn_give_static_nickname_effect = {
+			TEMPLE = var:etpn_rec1_temple
+			POST = var:etpn_rec1_post
+		}
+	}
+}
+
+# 從決議選擇先帝後，於活著的繼位者 (root) 身上評估先帝生平並計算推薦方案
+etpn_evaluate_past_emperor_for_root_effect = {
+	set_variable = { name = etpn_stat_activities value = scope:deceased_emperor.etpn_activity_count_value }
+	set_variable = { name = etpn_stat_kills value = scope:deceased_emperor.etpn_kill_count_value }
+	set_variable = { name = etpn_stat_wars_started value = scope:deceased_emperor.etpn_wars_started_value }
+	set_variable = { name = etpn_stat_wars_won value = scope:deceased_emperor.etpn_wars_won_value }
+	set_variable = { name = etpn_stat_wars_lost value = scope:deceased_emperor.etpn_wars_lost_value }
+	set_variable = { name = etpn_stat_territory_delta value = scope:deceased_emperor.etpn_territory_delta_value }
+	set_variable = { name = etpn_stat_civil value = scope:deceased_emperor.etpn_civil_virtue_score_value }
+	set_variable = { name = etpn_stat_martial value = scope:deceased_emperor.etpn_martial_achievement_score_value }
+	set_variable = { name = etpn_stat_tyranny value = scope:deceased_emperor.etpn_tyranny_decadence_score_value }
+	set_variable = { name = etpn_stat_malignant value = scope:deceased_emperor.etpn_malignant_trait_count_value }
+	etpn_calculate_recommendations_effect = yes
+}

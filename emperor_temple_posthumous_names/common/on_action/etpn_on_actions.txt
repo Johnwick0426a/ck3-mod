@@ -1,0 +1,195 @@
+﻿# 皇帝廟號諡號 MOD - 生命週期與戰爭/領土追蹤掛鉤
+# 不覆蓋原版檔案，透過獨立 on_action 擴展
+
+# 登基/得地時記錄初始領土規模（供計算在位期間領土淨增減）
+on_title_gain = {
+	on_actions = {
+		etpn_on_emperor_baseline
+	}
+}
+
+yearly_playable_pulse = {
+	on_actions = {
+		etpn_on_emperor_baseline
+	}
+}
+
+etpn_on_emperor_baseline = {
+	trigger = {
+		etpn_is_eligible_emperor_trigger = yes
+		NOT = { has_variable = etpn_initial_realm_size }
+	}
+	effect = {
+		set_variable = {
+			name = etpn_initial_realm_size
+			value = sub_realm_size
+		}
+	}
+}
+
+# 追蹤發動戰爭次數
+on_war_started = {
+	on_actions = {
+		etpn_on_war_started_track
+	}
+}
+
+etpn_on_war_started_track = {
+	effect = {
+		scope:attacker ?= {
+			if = {
+				limit = { etpn_is_eligible_emperor_trigger = yes }
+				if = {
+					limit = { has_variable = etpn_wars_started }
+					change_variable = { name = etpn_wars_started add = 1 }
+				}
+				else = {
+					set_variable = { name = etpn_wars_started value = 1 }
+				}
+			}
+		}
+	}
+}
+
+# 追蹤打贏與打輸戰爭次數（攻方勝）
+on_war_won_attacker = {
+	on_actions = {
+		etpn_on_war_won_attacker_track
+	}
+}
+
+etpn_on_war_won_attacker_track = {
+	effect = {
+		scope:attacker ?= {
+			if = {
+				limit = { etpn_is_eligible_emperor_trigger = yes }
+				if = {
+					limit = { has_variable = etpn_wars_won }
+					change_variable = { name = etpn_wars_won add = 1 }
+				}
+				else = {
+					set_variable = { name = etpn_wars_won value = 1 }
+				}
+			}
+		}
+		scope:defender ?= {
+			if = {
+				limit = { etpn_is_eligible_emperor_trigger = yes }
+				if = {
+					limit = { has_variable = etpn_wars_lost }
+					change_variable = { name = etpn_wars_lost add = 1 }
+				}
+				else = {
+					set_variable = { name = etpn_wars_lost value = 1 }
+				}
+			}
+		}
+	}
+}
+
+# 追蹤打贏與打輸戰爭次數（守方勝）
+on_war_won_defender = {
+	on_actions = {
+		etpn_on_war_won_defender_track
+	}
+}
+
+etpn_on_war_won_defender_track = {
+	effect = {
+		scope:defender ?= {
+			if = {
+				limit = { etpn_is_eligible_emperor_trigger = yes }
+				if = {
+					limit = { has_variable = etpn_wars_won }
+					change_variable = { name = etpn_wars_won add = 1 }
+				}
+				else = {
+					set_variable = { name = etpn_wars_won value = 1 }
+				}
+			}
+		}
+		scope:attacker ?= {
+			if = {
+				limit = { etpn_is_eligible_emperor_trigger = yes }
+				if = {
+					limit = { has_variable = etpn_wars_lost }
+					change_variable = { name = etpn_wars_lost add = 1 }
+				}
+				else = {
+					set_variable = { name = etpn_wars_lost value = 1 }
+				}
+			}
+		}
+	}
+}
+
+# 皇帝駕崩時結算生前經歷並觸發議諡事件
+on_death = {
+	on_actions = {
+		etpn_on_emperor_death
+	}
+}
+
+etpn_on_emperor_death = {
+	trigger = {
+		etpn_is_eligible_emperor_trigger = yes
+		NOT = { has_character_flag = etpn_already_conferred }
+	}
+	effect = {
+		add_character_flag = etpn_already_conferred
+		save_scope_as = deceased_emperor
+
+		# 先在臨終皇帝身上計算生前經歷與推薦方案（此時角色尚未死亡，變數與特質皆完整）
+		set_variable = { name = etpn_stat_activities value = etpn_activity_count_value }
+		set_variable = { name = etpn_stat_kills value = etpn_kill_count_value }
+		set_variable = { name = etpn_stat_wars_started value = etpn_wars_started_value }
+		set_variable = { name = etpn_stat_wars_won value = etpn_wars_won_value }
+		set_variable = { name = etpn_stat_wars_lost value = etpn_wars_lost_value }
+		set_variable = { name = etpn_stat_territory_delta value = etpn_territory_delta_value }
+		set_variable = { name = etpn_stat_civil value = etpn_civil_virtue_score_value }
+		set_variable = { name = etpn_stat_martial value = etpn_martial_achievement_score_value }
+		set_variable = { name = etpn_stat_tyranny value = etpn_tyranny_decadence_score_value }
+		set_variable = { name = etpn_stat_malignant value = etpn_malignant_trait_count_value }
+		etpn_calculate_recommendations_effect = yes
+
+		# 注意：on_death 觸發時，玩家仍控制著臨終皇帝 (is_ai = no)，繼承人此時尚未切換為玩家
+		if = {
+			limit = {
+				exists = player_heir
+				OR = {
+					is_ai = no
+					player_heir = { is_ai = no }
+				}
+			}
+			player_heir = {
+				save_scope_as = conferring_heir
+				# 將統計快照與推薦方案複製到活著的繼位者身上，避免先帝死後變數被引擎清除
+				set_variable = { name = etpn_stat_activities value = scope:deceased_emperor.var:etpn_stat_activities }
+				set_variable = { name = etpn_stat_kills value = scope:deceased_emperor.var:etpn_stat_kills }
+				set_variable = { name = etpn_stat_wars_started value = scope:deceased_emperor.var:etpn_stat_wars_started }
+				set_variable = { name = etpn_stat_wars_won value = scope:deceased_emperor.var:etpn_stat_wars_won }
+				set_variable = { name = etpn_stat_wars_lost value = scope:deceased_emperor.var:etpn_stat_wars_lost }
+				set_variable = { name = etpn_stat_territory_delta value = scope:deceased_emperor.var:etpn_stat_territory_delta }
+				set_variable = { name = etpn_stat_civil value = scope:deceased_emperor.var:etpn_stat_civil }
+				set_variable = { name = etpn_stat_martial value = scope:deceased_emperor.var:etpn_stat_martial }
+				set_variable = { name = etpn_stat_tyranny value = scope:deceased_emperor.var:etpn_stat_tyranny }
+				set_variable = { name = etpn_stat_malignant value = scope:deceased_emperor.var:etpn_stat_malignant }
+				set_variable = { name = etpn_rec1_temple value = scope:deceased_emperor.var:etpn_rec1_temple }
+				set_variable = { name = etpn_rec1_post value = scope:deceased_emperor.var:etpn_rec1_post }
+				set_variable = { name = etpn_rec2_temple value = scope:deceased_emperor.var:etpn_rec2_temple }
+				set_variable = { name = etpn_rec2_post value = scope:deceased_emperor.var:etpn_rec2_post }
+				set_variable = { name = etpn_rec3_temple value = scope:deceased_emperor.var:etpn_rec3_temple }
+				set_variable = { name = etpn_rec3_post value = scope:deceased_emperor.var:etpn_rec3_post }
+
+				trigger_event = {
+					id = etpn_events.0001
+					days = 10
+				}
+			}
+		}
+		else = {
+			# AI 皇帝駕崩時直接於生前套用靜態稱號（不彈窗干擾玩家）
+			etpn_apply_primary_recommendation_effect = yes
+		}
+	}
+}

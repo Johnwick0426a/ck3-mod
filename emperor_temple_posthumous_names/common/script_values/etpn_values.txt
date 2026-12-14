@@ -1,0 +1,241 @@
+﻿# 皇帝廟號諡號 MOD - 數值計算腳本
+# 根據生前舉辦活動數、殺人數、戰爭發動與勝負、領土增減、人物性格與負面特質進行綜合評分
+
+# 統計生前舉辦/參與的重要活動回憶次數
+etpn_activity_count_value = {
+	value = 0
+	every_memory = {
+		limit = {
+			has_memory_category = activity
+		}
+		add = 1
+	}
+}
+
+# 統計生前殺人數（含處決與謀殺）
+etpn_kill_count_value = {
+	value = 0
+	every_killed_character = {
+		add = 1
+	}
+}
+
+# 統計發動戰爭次數（優先讀取即時追蹤變數，輔以開戰記憶補底）
+etpn_wars_started_value = {
+	value = 0
+	if = {
+		limit = { has_variable = etpn_wars_started }
+		add = var:etpn_wars_started
+	}
+	else = {
+		every_memory = {
+			limit = { has_memory_type = offensive_war }
+			add = 1
+		}
+	}
+}
+
+# 統計打贏戰爭次數
+etpn_wars_won_value = {
+	value = 0
+	if = {
+		limit = { has_variable = etpn_wars_won }
+		add = var:etpn_wars_won
+	}
+}
+
+# 統計打輸戰爭次數
+etpn_wars_lost_value = {
+	value = 0
+	if = {
+		limit = { has_variable = etpn_wars_lost }
+		add = var:etpn_wars_lost
+	}
+}
+
+# 統計領土淨增減（伯爵領數：登基時 vs 駕崩時）
+etpn_territory_delta_value = {
+	value = 0
+	if = {
+		limit = { has_variable = etpn_initial_realm_size }
+		add = sub_realm_size
+		subtract = var:etpn_initial_realm_size
+	}
+}
+
+# 統計負面/惡性特質權重
+etpn_malignant_trait_count_value = {
+	value = 0
+	if = { limit = { has_trait = sadistic } add = 2 }
+	if = { limit = { has_trait = callous } add = 1 }
+	if = { limit = { has_trait = arbitrary } add = 2 }
+	if = { limit = { has_trait = wrathful } add = 1 }
+	if = { limit = { has_trait = greedy } add = 1 }
+	if = { limit = { has_trait = gluttonous } add = 1 }
+	if = { limit = { has_trait = lazy } add = 1 }
+	if = { limit = { has_trait = craven } add = 1 }
+	if = { limit = { has_trait = lustful } add = 1 }
+	if = { limit = { has_trait = deceitful } add = 1 }
+	if = { limit = { has_trait = paranoid } add = 1 }
+	if = { limit = { has_trait = arrogant } add = 1 }
+	if = { limit = { has_trait = vengeful } add = 1 }
+	if = { limit = { OR = { has_trait = lunatic_1 has_trait = lunatic_genetic } } add = 2 }
+	if = { limit = { OR = { has_trait = possessed_1 has_trait = possessed_genetic } } add = 2 }
+	if = { limit = { OR = { has_trait = kinslayer_1 has_trait = kinslayer_2 has_trait = kinslayer_3 } } add = 2 }
+	if = { limit = { has_trait = torturer } add = 2 }
+	if = { limit = { has_trait = murderer } add = 2 }
+	if = { limit = { has_trait = cannibal } add = 3 }
+	if = { limit = { has_trait = deviant } add = 1 }
+	if = { limit = { has_trait = incestuous } add = 2 }
+}
+
+# 文治仁德評分（用於文、仁、孝、宣、康、和、明、景、章、憲等）
+etpn_civil_virtue_score_value = {
+	value = 0
+	if = { limit = { has_trait = just } add = 20 }
+	if = { limit = { has_trait = diligent } add = 20 }
+	if = { limit = { has_trait = compassionate } add = 18 }
+	if = { limit = { has_trait = generous } add = 12 }
+	if = { limit = { has_trait = temperate } add = 15 }
+	if = { limit = { has_trait = humble } add = 12 }
+	if = { limit = { has_trait = honest } add = 10 }
+	if = { limit = { has_trait = patient } add = 12 }
+	if = { limit = { has_trait = calm } add = 12 }
+	if = { limit = { has_trait = gregarious } add = 8 }
+	if = { limit = { has_trait = lifestyle_scholar } add = 18 }
+	if = { limit = { has_trait = administrator } add = 18 }
+	if = { limit = { has_trait = august } add = 15 }
+	add = learning
+	add = stewardship
+	# 適度舉辦活動體現禮樂教化（3~12次最佳），過多則略顯奢靡
+	if = {
+		limit = {
+			etpn_activity_count_value >= 3
+			etpn_activity_count_value <= 12
+		}
+		add = 12
+	}
+	else_if = {
+		limit = {
+			etpn_activity_count_value > 18
+		}
+		add = -10
+	}
+	# 少戰安民加分，窮兵黷武扣分
+	if = {
+		limit = { etpn_wars_started_value <= 2 }
+		add = 10
+	}
+	else_if = {
+		limit = { etpn_wars_started_value >= 8 }
+		add = -10
+	}
+	# 殺戮過多扣減仁德分
+	if = {
+		limit = { etpn_kill_count_value >= 10 }
+		add = -15
+	}
+	if = {
+		limit = { etpn_kill_count_value >= 25 }
+		add = -25
+	}
+	# 丟失大量領土扣分
+	if = {
+		limit = { etpn_territory_delta_value <= -5 }
+		add = -15
+	}
+	# 惡性特質扣分
+	subtract = {
+		value = etpn_malignant_trait_count_value
+		multiply = 8
+	}
+}
+
+# 武功開拓評分（用於武、烈、威、桓、成、神、太宗、世祖、成祖等）
+etpn_martial_achievement_score_value = {
+	value = 0
+	if = { limit = { has_trait = brave } add = 20 }
+	if = { limit = { has_trait = ambitious } add = 20 }
+	if = { limit = { has_trait = strategist } add = 20 }
+	if = { limit = { has_trait = gallant } add = 15 }
+	if = { limit = { has_trait = overseer } add = 15 }
+	if = { limit = { has_trait = wrathful } add = 5 }
+	if = { limit = { has_trait = stubborn } add = 10 }
+	add = martial
+	add = prowess
+	# 戰功加成：每打贏一場戰爭 +6 分（上限 42 分）
+	add = {
+		value = etpn_wars_won_value
+		multiply = 6
+		max = 42
+	}
+	# 開疆拓土加成：每淨增 1 塊領土 +2 分（上限 30 分）
+	if = {
+		limit = { etpn_territory_delta_value > 0 }
+		add = {
+			value = etpn_territory_delta_value
+			multiply = 2
+			max = 30
+		}
+	}
+	# 敗仗扣分
+	subtract = {
+		value = etpn_wars_lost_value
+		multiply = 8
+	}
+	# 適度殺伐立威（3~20人）對武功評分為正
+	if = {
+		limit = {
+			etpn_kill_count_value >= 3
+			etpn_kill_count_value <= 20
+		}
+		add = 12
+	}
+	if = {
+		limit = { has_trait = craven }
+		add = -30
+	}
+	if = {
+		limit = { has_trait = lazy }
+		add = -15
+	}
+}
+
+# 昏暴失德與衰敗評分（用於觸發平諡/惡諡：厲、靈、幽、煬、荒、昏、亂、哀、懷）
+etpn_tyranny_decadence_score_value = {
+	value = 0
+	# 負面特質加權
+	add = {
+		value = etpn_malignant_trait_count_value
+		multiply = 12
+	}
+	# 殺人數加權
+	if = { limit = { etpn_kill_count_value >= 10 } add = 15 }
+	if = { limit = { etpn_kill_count_value >= 25 } add = 25 }
+	if = { limit = { etpn_kill_count_value >= 50 } add = 30 }
+	# 頻繁奢靡辦活動（>15次且缺乏勤政/節儉）
+	if = {
+		limit = {
+			etpn_activity_count_value >= 15
+			NOT = { has_trait = diligent }
+			NOT = { has_trait = temperate }
+		}
+		add = 20
+	}
+	# 窮兵黷武卻屢戰屢敗 / 喪師失地
+	add = {
+		value = etpn_wars_lost_value
+		multiply = 10
+	}
+	if = {
+		limit = { etpn_territory_delta_value <= -5 }
+		add = 20
+	}
+	if = {
+		limit = { etpn_territory_delta_value <= -15 }
+		add = 25
+	}
+	# 暴政/負威望扣減
+	if = { limit = { tyranny >= 40 } add = 25 }
+	if = { limit = { prestige_level < 1 } add = 15 }
+}

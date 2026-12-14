@@ -1,0 +1,68 @@
+﻿# 皇帝廟號諡號 MOD - 決議：追封前任皇帝
+
+etpn_confer_past_emperor_decision = {
+	picture = {
+		reference = "gfx/interface/illustrations/decisions/decision_etpn_past_emperor.dds"
+	}
+	decision_group_type = major
+	sort_order = 120
+
+	is_shown = {
+		is_ai = no
+		etpn_is_eligible_emperor_trigger = yes
+		primary_title = {
+			any_past_holder = {
+				is_alive = no
+				dynasty ?= root.dynasty
+				NOT = { this = root }
+			}
+		}
+	}
+
+	is_valid = {
+		is_available_adult = yes
+	}
+
+	effect = {
+		# 清除先前的暫存名單
+		remove_variable = etpn_past_emp_1
+		remove_variable = etpn_past_emp_2
+		remove_variable = etpn_past_emp_3
+		remove_variable = etpn_past_emp_4
+		remove_variable = etpn_past_emp_5
+		remove_variable = etpn_past_emp_6
+		remove_variable = etpn_past_emp_7
+		remove_variable = etpn_past_emp_8
+		remove_variable = etpn_past_emp_9
+		remove_variable = etpn_past_emp_10
+		remove_variable = etpn_past_emp_11
+		remove_variable = etpn_past_emp_12
+
+		# 依序收集本朝已駕崩的前任皇帝（最多 12 位，配合對話框滾動條選擇）
+		primary_title = {
+			every_past_holder = {
+				limit = {
+					is_alive = no
+					dynasty ?= root.dynasty
+					NOT = { this = root }
+				}
+				if = { limit = { NOT = { root = { has_variable = etpn_past_emp_1 } } } root = { set_variable = { name = etpn_past_emp_1 value = prev } } }
+				else_if = { limit = { NOT = { root = { has_variable = etpn_past_emp_2 } } } root = { set_variable = { name = etpn_past_emp_2 value = prev } } }
+				else_if = { limit = { NOT = { root = { has_variable = etpn_past_emp_3 } } } root = { set_variable = { name = etpn_past_emp_3 value = prev } } }
+				else_if = { limit = { NOT = { root = { has_variable = etpn_past_emp_4 } } } root = { set_variable = { name = etpn_past_emp_4 value = prev } } }
+				else_if = { limit = { NOT = { root = { has_variable = etpn_past_emp_5 } } } root = { set_variable = { name = etpn_past_emp_5 value = prev } } }
+				else_if = { limit = { NOT = { root = { has_variable = etpn_past_emp_6 } } } root = { set_variable = { name = etpn_past_emp_6 value = prev } } }
+				else_if = { limit = { NOT = { root = { has_variable = etpn_past_emp_7 } } } root = { set_variable = { name = etpn_past_emp_7 value = prev } } }
+				else_if = { limit = { NOT = { root = { has_variable = etpn_past_emp_8 } } } root = { set_variable = { name = etpn_past_emp_8 value = prev } } }
+				else_if = { limit = { NOT = { root = { has_variable = etpn_past_emp_9 } } } root = { set_variable = { name = etpn_past_emp_9 value = prev } } }
+				else_if = { limit = { NOT = { root = { has_variable = etpn_past_emp_10 } } } root = { set_variable = { name = etpn_past_emp_10 value = prev } } }
+				else_if = { limit = { NOT = { root = { has_variable = etpn_past_emp_11 } } } root = { set_variable = { name = etpn_past_emp_11 value = prev } } }
+				else_if = { limit = { NOT = { root = { has_variable = etpn_past_emp_12 } } } root = { set_variable = { name = etpn_past_emp_12 value = prev } } }
+			}
+		}
+
+		trigger_event = etpn_events.0100
+	}
+
+	ai_check_interval = 0
+}

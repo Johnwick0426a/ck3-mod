@@ -1,0 +1,97 @@
+﻿# 皇帝廟號諡號 MOD - 腳本觸發器
+# 兼容《溥天之下》1.21.* 版本
+
+# 判定是否為符合中國式廟號/諡號條件的皇帝
+# 支援：天朝制/功績制獨立皇帝 (tgp_is_chinese_style_emperor_trigger) 或 中華文化傳承獨立皇帝
+etpn_is_eligible_emperor_trigger = {
+	highest_held_title_tier >= tier_empire
+	is_independent_ruler = yes
+	OR = {
+		tgp_is_chinese_style_emperor_trigger = yes
+		culture = { has_cultural_pillar = heritage_chinese }
+	}
+}
+
+# 判定是否具有惡性特質（性格惡習或惡名/精神疾病）
+etpn_has_malignant_trait_trigger = {
+	OR = {
+		has_trait = sadistic
+		has_trait = callous
+		has_trait = arbitrary
+		has_trait = wrathful
+		has_trait = greedy
+		has_trait = gluttonous
+		has_trait = lazy
+		has_trait = craven
+		has_trait = lustful
+		has_trait = deceitful
+		has_trait = paranoid
+		has_trait = arrogant
+		has_trait = vengeful
+		has_trait = lunatic_1
+		has_trait = lunatic_genetic
+		has_trait = possessed_1
+		has_trait = possessed_genetic
+		has_trait = kinslayer_1
+		has_trait = kinslayer_2
+		has_trait = kinslayer_3
+		has_trait = incestuous
+		has_trait = cannibal
+		has_trait = deviant
+		has_trait = torturer
+		has_trait = murderer
+		has_trait = excommunicated
+	}
+}
+
+# 判定是否具有重度惡性特質（用於觸發惡諡/下諡）
+etpn_has_severe_malignant_trait_trigger = {
+	OR = {
+		has_trait = sadistic
+		has_trait = arbitrary
+		has_trait = torturer
+		has_trait = murderer
+		has_trait = cannibal
+		has_trait = kinslayer_2
+		has_trait = kinslayer_3
+		has_trait = lunatic_1
+		has_trait = lunatic_genetic
+		has_trait = possessed_1
+		has_trait = possessed_genetic
+	}
+}
+
+# 判定是否具有美德或明君特質
+etpn_has_virtuous_trait_trigger = {
+	OR = {
+		has_trait = just
+		has_trait = diligent
+		has_trait = compassionate
+		has_trait = generous
+		has_trait = temperate
+		has_trait = brave
+		has_trait = humble
+		has_trait = honest
+		has_trait = patient
+		has_trait = calm
+		has_trait = ambitious
+		has_trait = lifestyle_scholar
+		has_trait = august
+		has_trait = administrator
+		has_trait = strategist
+	}
+}
+
+# 判定是否為開國/初代皇帝（無同宗族先任皇帝持有同一主頭銜）
+etpn_is_dynasty_founder_trigger = {
+	exists = primary_title
+	exists = dynasty
+	NOT = {
+		primary_title = {
+			any_past_holder = {
+				NOT = { this = root }
+				dynasty ?= root.dynasty
+			}
+		}
+	}
+}

@@ -1,0 +1,296 @@
+﻿# 皇帝廟號諡號 MOD - 動態本地化（廟號庫、諡號庫與推薦顯示）
+
+# 完整稱號顯示（掛載於 nick_etpn_custom）
+etpn_full_honorific_loc = {
+	type = character
+	text = {
+		trigger = {
+			OR = {
+				NOT = { has_variable = etpn_temple_id }
+				var:etpn_temple_id ?= flag:none
+			}
+		}
+		localization_key = etpn_full_no_temple
+	}
+	text = {
+		fallback = yes
+		localization_key = etpn_full_with_temple
+	}
+}
+
+# 角色身上的正式廟號
+etpn_temple_name_loc = {
+	type = character
+	text = { trigger = { var:etpn_temple_id ?= flag:taizu } localization_key = etpn_temple_taizu }
+	text = { trigger = { var:etpn_temple_id ?= flag:gaozu } localization_key = etpn_temple_gaozu }
+	text = { trigger = { var:etpn_temple_id ?= flag:taizong } localization_key = etpn_temple_taizong }
+	text = { trigger = { var:etpn_temple_id ?= flag:shizu } localization_key = etpn_temple_shizu }
+	text = { trigger = { var:etpn_temple_id ?= flag:shizong } localization_key = etpn_temple_shizong }
+	text = { trigger = { var:etpn_temple_id ?= flag:chengzu } localization_key = etpn_temple_chengzu }
+	text = { trigger = { var:etpn_temple_id ?= flag:shengzu } localization_key = etpn_temple_shengzu }
+	text = { trigger = { var:etpn_temple_id ?= flag:gaozong } localization_key = etpn_temple_gaozong }
+	text = { trigger = { var:etpn_temple_id ?= flag:xuanzong_xuan } localization_key = etpn_temple_xuanzong_xuan }
+	text = { trigger = { var:etpn_temple_id ?= flag:renzong } localization_key = etpn_temple_renzong }
+	text = { trigger = { var:etpn_temple_id ?= flag:xuanzong } localization_key = etpn_temple_xuanzong }
+	text = { trigger = { var:etpn_temple_id ?= flag:wenzong } localization_key = etpn_temple_wenzong }
+	text = { trigger = { var:etpn_temple_id ?= flag:jingzong } localization_key = etpn_temple_jingzong }
+	text = { trigger = { var:etpn_temple_id ?= flag:mingzong } localization_key = etpn_temple_mingzong }
+	text = { trigger = { var:etpn_temple_id ?= flag:xiaozong } localization_key = etpn_temple_xiaozong }
+	text = { trigger = { var:etpn_temple_id ?= flag:xianzong } localization_key = etpn_temple_xianzong }
+	text = { trigger = { var:etpn_temple_id ?= flag:zhangzong } localization_key = etpn_temple_zhangzong }
+	text = { trigger = { var:etpn_temple_id ?= flag:hezong } localization_key = etpn_temple_hezong }
+	text = { trigger = { var:etpn_temple_id ?= flag:zhongzong } localization_key = etpn_temple_zhongzong }
+	text = { trigger = { var:etpn_temple_id ?= flag:guangzong } localization_key = etpn_temple_guangzong }
+	text = { trigger = { var:etpn_temple_id ?= flag:suzong } localization_key = etpn_temple_suzong }
+	text = { trigger = { var:etpn_temple_id ?= flag:xingzong } localization_key = etpn_temple_xingzong }
+	text = { trigger = { var:etpn_temple_id ?= flag:muzong } localization_key = etpn_temple_muzong }
+	text = { trigger = { var:etpn_temple_id ?= flag:yizong } localization_key = etpn_temple_yizong }
+	text = { trigger = { var:etpn_temple_id ?= flag:huizong } localization_key = etpn_temple_huizong }
+	text = { trigger = { var:etpn_temple_id ?= flag:shunzong } localization_key = etpn_temple_shunzong }
+	text = { trigger = { var:etpn_temple_id ?= flag:jianzong } localization_key = etpn_temple_jianzong }
+	text = { trigger = { var:etpn_temple_id ?= flag:jingzong_respect } localization_key = etpn_temple_jingzong_respect }
+	text = { trigger = { var:etpn_temple_id ?= flag:dingzong } localization_key = etpn_temple_dingzong }
+	text = { trigger = { var:etpn_temple_id ?= flag:pingzong } localization_key = etpn_temple_pingzong }
+	text = { trigger = { var:etpn_temple_id ?= flag:yuanzong } localization_key = etpn_temple_yuanzong }
+	text = { trigger = { var:etpn_temple_id ?= flag:daizong } localization_key = etpn_temple_daizong }
+	text = { trigger = { var:etpn_temple_id ?= flag:anzong } localization_key = etpn_temple_anzong }
+	text = { trigger = { var:etpn_temple_id ?= flag:dezong } localization_key = etpn_temple_dezong }
+	text = { trigger = { var:etpn_temple_id ?= flag:xizong } localization_key = etpn_temple_xizong }
+	text = { trigger = { var:etpn_temple_id ?= flag:zhaozong } localization_key = etpn_temple_zhaozong }
+	text = { trigger = { var:etpn_temple_id ?= flag:aizong } localization_key = etpn_temple_aizong }
+	text = { trigger = { var:etpn_temple_id ?= flag:sizong } localization_key = etpn_temple_sizong }
+	text = { trigger = { var:etpn_temple_id ?= flag:ningzong } localization_key = etpn_temple_ningzong }
+	text = { trigger = { var:etpn_temple_id ?= flag:duzong } localization_key = etpn_temple_duzong }
+	text = { trigger = { var:etpn_temple_id ?= flag:lizong } localization_key = etpn_temple_lizong }
+	text = { trigger = { var:etpn_temple_id ?= flag:gongzong } localization_key = etpn_temple_gongzong }
+	text = { trigger = { var:etpn_temple_id ?= flag:duanzong } localization_key = etpn_temple_duanzong }
+	text = { trigger = { var:etpn_temple_id ?= flag:huaizong } localization_key = etpn_temple_huaizong }
+	text = { fallback = yes localization_key = etpn_temple_none }
+}
+
+# 角色身上的正式諡號
+etpn_posthumous_name_loc = {
+	type = character
+	# 上諡（單字美諡）
+	text = { trigger = { var:etpn_posthumous_id ?= flag:wen } localization_key = etpn_post_wen }
+	text = { trigger = { var:etpn_posthumous_id ?= flag:wu } localization_key = etpn_post_wu }
+	text = { trigger = { var:etpn_posthumous_id ?= flag:jing } localization_key = etpn_post_jing }
+	text = { trigger = { var:etpn_posthumous_id ?= flag:ming } localization_key = etpn_post_ming }
+	text = { trigger = { var:etpn_posthumous_id ?= flag:xuan } localization_key = etpn_post_xuan }
+	text = { trigger = { var:etpn_posthumous_id ?= flag:cheng } localization_key = etpn_post_cheng }
+	text = { trigger = { var:etpn_posthumous_id ?= flag:kang } localization_key = etpn_post_kang }
+	text = { trigger = { var:etpn_posthumous_id ?= flag:hui } localization_key = etpn_post_hui }
+	text = { trigger = { var:etpn_posthumous_id ?= flag:ren } localization_key = etpn_post_ren }
+	text = { trigger = { var:etpn_posthumous_id ?= flag:xiao } localization_key = etpn_post_xiao }
+	text = { trigger = { var:etpn_posthumous_id ?= flag:sheng } localization_key = etpn_post_sheng }
+	text = { trigger = { var:etpn_posthumous_id ?= flag:shen } localization_key = etpn_post_shen }
+	text = { trigger = { var:etpn_posthumous_id ?= flag:gao } localization_key = etpn_post_gao }
+	text = { trigger = { var:etpn_posthumous_id ?= flag:guang } localization_key = etpn_post_guang }
+	text = { trigger = { var:etpn_posthumous_id ?= flag:zhao } localization_key = etpn_post_zhao }
+	text = { trigger = { var:etpn_posthumous_id ?= flag:yuan } localization_key = etpn_post_yuan }
+	text = { trigger = { var:etpn_posthumous_id ?= flag:zhang } localization_key = etpn_post_zhang }
+	text = { trigger = { var:etpn_posthumous_id ?= flag:he } localization_key = etpn_post_he }
+	text = { trigger = { var:etpn_posthumous_id ?= flag:ping } localization_key = etpn_post_ping }
+	text = { trigger = { var:etpn_posthumous_id ?= flag:su } localization_key = etpn_post_su }
+	text = { trigger = { var:etpn_posthumous_id ?= flag:xian } localization_key = etpn_post_xian }
+	text = { trigger = { var:etpn_posthumous_id ?= flag:lie } localization_key = etpn_post_lie }
+	text = { trigger = { var:etpn_posthumous_id ?= flag:huan } localization_key = etpn_post_huan }
+	text = { trigger = { var:etpn_posthumous_id ?= flag:rui } localization_key = etpn_post_rui }
+	text = { trigger = { var:etpn_posthumous_id ?= flag:jing_respect } localization_key = etpn_post_jing_respect }
+	text = { trigger = { var:etpn_posthumous_id ?= flag:gong } localization_key = etpn_post_gong }
+	text = { trigger = { var:etpn_posthumous_id ?= flag:jing_peace } localization_key = etpn_post_jing_peace }
+	text = { trigger = { var:etpn_posthumous_id ?= flag:zhuang } localization_key = etpn_post_zhuang }
+	text = { trigger = { var:etpn_posthumous_id ?= flag:wei } localization_key = etpn_post_wei }
+	text = { trigger = { var:etpn_posthumous_id ?= flag:yong } localization_key = etpn_post_yong }
+	text = { trigger = { var:etpn_posthumous_id ?= flag:yi } localization_key = etpn_post_yi }
+	text = { trigger = { var:etpn_posthumous_id ?= flag:jian } localization_key = etpn_post_jian }
+	text = { trigger = { var:etpn_posthumous_id ?= flag:zhen } localization_key = etpn_post_zhen }
+	text = { trigger = { var:etpn_posthumous_id ?= flag:jie } localization_key = etpn_post_jie }
+	text = { trigger = { var:etpn_posthumous_id ?= flag:ding } localization_key = etpn_post_ding }
+	text = { trigger = { var:etpn_posthumous_id ?= flag:de } localization_key = etpn_post_de }
+	text = { trigger = { var:etpn_posthumous_id ?= flag:ying } localization_key = etpn_post_ying }
+	text = { trigger = { var:etpn_posthumous_id ?= flag:zhe } localization_key = etpn_post_zhe }
+	text = { trigger = { var:etpn_posthumous_id ?= flag:xi } localization_key = etpn_post_xi }
+	text = { trigger = { var:etpn_posthumous_id ?= flag:chun } localization_key = etpn_post_chun }
+	text = { trigger = { var:etpn_posthumous_id ?= flag:yu } localization_key = etpn_post_yu }
+	text = { trigger = { var:etpn_posthumous_id ?= flag:duan } localization_key = etpn_post_duan }
+	text = { trigger = { var:etpn_posthumous_id ?= flag:shun } localization_key = etpn_post_shun }
+	text = { trigger = { var:etpn_posthumous_id ?= flag:an } localization_key = etpn_post_an }
+	text = { trigger = { var:etpn_posthumous_id ?= flag:ning } localization_key = etpn_post_ning }
+	# 經典雙字美諡
+	text = { trigger = { var:etpn_posthumous_id ?= flag:wenjing } localization_key = etpn_post_wenjing }
+	text = { trigger = { var:etpn_posthumous_id ?= flag:wulie } localization_key = etpn_post_wulie }
+	text = { trigger = { var:etpn_posthumous_id ?= flag:xuanming } localization_key = etpn_post_xuanming }
+	text = { trigger = { var:etpn_posthumous_id ?= flag:xiaowen } localization_key = etpn_post_xiaowen }
+	text = { trigger = { var:etpn_posthumous_id ?= flag:renxiao } localization_key = etpn_post_renxiao }
+	text = { trigger = { var:etpn_posthumous_id ?= flag:shenwu } localization_key = etpn_post_shenwu }
+	text = { trigger = { var:etpn_posthumous_id ?= flag:shengwen } localization_key = etpn_post_shengwen }
+	text = { trigger = { var:etpn_posthumous_id ?= flag:gongshun } localization_key = etpn_post_gongshun }
+	text = { trigger = { var:etpn_posthumous_id ?= flag:kangding } localization_key = etpn_post_kangding }
+	text = { trigger = { var:etpn_posthumous_id ?= flag:mingzhe } localization_key = etpn_post_mingzhe }
+	# 中諡（平諡）
+	text = { trigger = { var:etpn_posthumous_id ?= flag:huai } localization_key = etpn_post_huai }
+	text = { trigger = { var:etpn_posthumous_id ?= flag:dao } localization_key = etpn_post_dao }
+	text = { trigger = { var:etpn_posthumous_id ?= flag:ai } localization_key = etpn_post_ai }
+	text = { trigger = { var:etpn_posthumous_id ?= flag:min } localization_key = etpn_post_min }
+	text = { trigger = { var:etpn_posthumous_id ?= flag:si } localization_key = etpn_post_si }
+	text = { trigger = { var:etpn_posthumous_id ?= flag:chong } localization_key = etpn_post_chong }
+	text = { trigger = { var:etpn_posthumous_id ?= flag:zhi } localization_key = etpn_post_zhi }
+	text = { trigger = { var:etpn_posthumous_id ?= flag:shang } localization_key = etpn_post_shang }
+	text = { trigger = { var:etpn_posthumous_id ?= flag:shao } localization_key = etpn_post_shao }
+	# 下諡（惡諡）
+	text = { trigger = { var:etpn_posthumous_id ?= flag:li } localization_key = etpn_post_li }
+	text = { trigger = { var:etpn_posthumous_id ?= flag:ling } localization_key = etpn_post_ling }
+	text = { trigger = { var:etpn_posthumous_id ?= flag:you } localization_key = etpn_post_you }
+	text = { trigger = { var:etpn_posthumous_id ?= flag:yang } localization_key = etpn_post_yang }
+	text = { trigger = { var:etpn_posthumous_id ?= flag:huang } localization_key = etpn_post_huang }
+	text = { trigger = { var:etpn_posthumous_id ?= flag:hun } localization_key = etpn_post_hun }
+	text = { trigger = { var:etpn_posthumous_id ?= flag:luan } localization_key = etpn_post_luan }
+	text = { trigger = { var:etpn_posthumous_id ?= flag:li_perverse } localization_key = etpn_post_li_perverse }
+	text = { trigger = { var:etpn_posthumous_id ?= flag:huo } localization_key = etpn_post_huo }
+	text = { trigger = { var:etpn_posthumous_id ?= flag:nue } localization_key = etpn_post_nue }
+	text = { trigger = { var:etpn_posthumous_id ?= flag:youli } localization_key = etpn_post_youli }
+	text = { trigger = { var:etpn_posthumous_id ?= flag:huangyang } localization_key = etpn_post_huangyang }
+	text = { fallback = yes localization_key = etpn_post_wen }
+}
+
+# 推薦摘要顯示用（事件選項中預覽「主推薦」「宗室褒揚」「史官直筆」）
+etpn_rec1_full_loc = {
+	type = character
+	text = {
+		trigger = { var:etpn_rec1_temple ?= flag:none }
+		localization_key = etpn_rec1_no_temple
+	}
+	text = { fallback = yes localization_key = etpn_rec1_with_temple }
+}
+
+etpn_rec2_full_loc = {
+	type = character
+	text = {
+		trigger = { var:etpn_rec2_temple ?= flag:none }
+		localization_key = etpn_rec2_no_temple
+	}
+	text = { fallback = yes localization_key = etpn_rec2_with_temple }
+}
+
+etpn_rec3_full_loc = {
+	type = character
+	text = {
+		trigger = { var:etpn_rec3_temple ?= flag:none }
+		localization_key = etpn_rec3_no_temple
+	}
+	text = { fallback = yes localization_key = etpn_rec3_with_temple }
+}
+
+# 推薦預覽用廟號/諡號動態本地化（對應演算法輸出之子集）
+etpn_rec1_temple_loc = {
+	type = character
+	text = { trigger = { var:etpn_rec1_temple ?= flag:taizu } localization_key = etpn_temple_taizu }
+	text = { trigger = { var:etpn_rec1_temple ?= flag:gaozu } localization_key = etpn_temple_gaozu }
+	text = { trigger = { var:etpn_rec1_temple ?= flag:taizong } localization_key = etpn_temple_taizong }
+	text = { trigger = { var:etpn_rec1_temple ?= flag:shizu } localization_key = etpn_temple_shizu }
+	text = { trigger = { var:etpn_rec1_temple ?= flag:chengzu } localization_key = etpn_temple_chengzu }
+	text = { trigger = { var:etpn_rec1_temple ?= flag:renzong } localization_key = etpn_temple_renzong }
+	text = { trigger = { var:etpn_rec1_temple ?= flag:xuanzong } localization_key = etpn_temple_xuanzong }
+	text = { trigger = { var:etpn_rec1_temple ?= flag:wenzong } localization_key = etpn_temple_wenzong }
+	text = { trigger = { var:etpn_rec1_temple ?= flag:yizong } localization_key = etpn_temple_yizong }
+	text = { trigger = { var:etpn_rec1_temple ?= flag:sizong } localization_key = etpn_temple_sizong }
+	text = { trigger = { var:etpn_rec1_temple ?= flag:muzong } localization_key = etpn_temple_muzong }
+	text = { trigger = { var:etpn_rec1_temple ?= flag:shunzong } localization_key = etpn_temple_shunzong }
+	text = { fallback = yes localization_key = etpn_temple_none }
+}
+
+etpn_rec2_temple_loc = {
+	type = character
+	text = { trigger = { var:etpn_rec2_temple ?= flag:taizu } localization_key = etpn_temple_taizu }
+	text = { trigger = { var:etpn_rec2_temple ?= flag:taizong } localization_key = etpn_temple_taizong }
+	text = { trigger = { var:etpn_rec2_temple ?= flag:shizu } localization_key = etpn_temple_shizu }
+	text = { trigger = { var:etpn_rec2_temple ?= flag:shizong } localization_key = etpn_temple_shizong }
+	text = { trigger = { var:etpn_rec2_temple ?= flag:shengzu } localization_key = etpn_temple_shengzu }
+	text = { trigger = { var:etpn_rec2_temple ?= flag:gaozong } localization_key = etpn_temple_gaozong }
+	text = { trigger = { var:etpn_rec2_temple ?= flag:xiaozong } localization_key = etpn_temple_xiaozong }
+	text = { trigger = { var:etpn_rec2_temple ?= flag:xianzong } localization_key = etpn_temple_xianzong }
+	text = { trigger = { var:etpn_rec2_temple ?= flag:mingzong } localization_key = etpn_temple_mingzong }
+	text = { trigger = { var:etpn_rec2_temple ?= flag:huizong } localization_key = etpn_temple_huizong }
+	text = { trigger = { var:etpn_rec2_temple ?= flag:xizong } localization_key = etpn_temple_xizong }
+	text = { trigger = { var:etpn_rec2_temple ?= flag:aizong } localization_key = etpn_temple_aizong }
+	text = { trigger = { var:etpn_rec2_temple ?= flag:huaizong } localization_key = etpn_temple_huaizong }
+	text = { trigger = { var:etpn_rec2_temple ?= flag:dingzong } localization_key = etpn_temple_dingzong }
+	text = { fallback = yes localization_key = etpn_temple_none }
+}
+
+etpn_rec3_temple_loc = {
+	type = character
+	text = { trigger = { var:etpn_rec3_temple ?= flag:taizu } localization_key = etpn_temple_taizu }
+	text = { trigger = { var:etpn_rec3_temple ?= flag:gaozu } localization_key = etpn_temple_gaozu }
+	text = { trigger = { var:etpn_rec3_temple ?= flag:shizong } localization_key = etpn_temple_shizong }
+	text = { trigger = { var:etpn_rec3_temple ?= flag:suzong } localization_key = etpn_temple_suzong }
+	text = { trigger = { var:etpn_rec3_temple ?= flag:xingzong } localization_key = etpn_temple_xingzong }
+	text = { trigger = { var:etpn_rec3_temple ?= flag:hezong } localization_key = etpn_temple_hezong }
+	text = { trigger = { var:etpn_rec3_temple ?= flag:wenzong } localization_key = etpn_temple_wenzong }
+	text = { trigger = { var:etpn_rec3_temple ?= flag:zhangzong } localization_key = etpn_temple_zhangzong }
+	text = { trigger = { var:etpn_rec3_temple ?= flag:dezong } localization_key = etpn_temple_dezong }
+	text = { trigger = { var:etpn_rec3_temple ?= flag:ningzong } localization_key = etpn_temple_ningzong }
+	text = { trigger = { var:etpn_rec3_temple ?= flag:jianzong } localization_key = etpn_temple_jianzong }
+	text = { fallback = yes localization_key = etpn_temple_none }
+}
+
+etpn_rec1_post_loc = {
+	type = character
+	text = { trigger = { var:etpn_rec1_post ?= flag:wen } localization_key = etpn_post_wen }
+	text = { trigger = { var:etpn_rec1_post ?= flag:wu } localization_key = etpn_post_wu }
+	text = { trigger = { var:etpn_rec1_post ?= flag:wulie } localization_key = etpn_post_wulie }
+	text = { trigger = { var:etpn_rec1_post ?= flag:shenwu } localization_key = etpn_post_shenwu }
+	text = { trigger = { var:etpn_rec1_post ?= flag:renxiao } localization_key = etpn_post_renxiao }
+	text = { trigger = { var:etpn_rec1_post ?= flag:xiaowen } localization_key = etpn_post_xiaowen }
+	text = { trigger = { var:etpn_rec1_post ?= flag:gongshun } localization_key = etpn_post_gongshun }
+	text = { trigger = { var:etpn_rec1_post ?= flag:he } localization_key = etpn_post_he }
+	text = { trigger = { var:etpn_rec1_post ?= flag:lie } localization_key = etpn_post_lie }
+	text = { trigger = { var:etpn_rec1_post ?= flag:ai } localization_key = etpn_post_ai }
+	text = { trigger = { var:etpn_rec1_post ?= flag:yang } localization_key = etpn_post_yang }
+	text = { trigger = { var:etpn_rec1_post ?= flag:li } localization_key = etpn_post_li }
+	text = { trigger = { var:etpn_rec1_post ?= flag:you } localization_key = etpn_post_you }
+	text = { fallback = yes localization_key = etpn_post_wen }
+}
+
+etpn_rec2_post_loc = {
+	type = character
+	text = { trigger = { var:etpn_rec2_post ?= flag:gao } localization_key = etpn_post_gao }
+	text = { trigger = { var:etpn_rec2_post ?= flag:shengwen } localization_key = etpn_post_shengwen }
+	text = { trigger = { var:etpn_rec2_post ?= flag:shenwu } localization_key = etpn_post_shenwu }
+	text = { trigger = { var:etpn_rec2_post ?= flag:renxiao } localization_key = etpn_post_renxiao }
+	text = { trigger = { var:etpn_rec2_post ?= flag:wulie } localization_key = etpn_post_wulie }
+	text = { trigger = { var:etpn_rec2_post ?= flag:zhuang } localization_key = etpn_post_zhuang }
+	text = { trigger = { var:etpn_rec2_post ?= flag:wenjing } localization_key = etpn_post_wenjing }
+	text = { trigger = { var:etpn_rec2_post ?= flag:ming } localization_key = etpn_post_ming }
+	text = { trigger = { var:etpn_rec2_post ?= flag:jing } localization_key = etpn_post_jing }
+	text = { trigger = { var:etpn_rec2_post ?= flag:wei } localization_key = etpn_post_wei }
+	text = { trigger = { var:etpn_rec2_post ?= flag:gong } localization_key = etpn_post_gong }
+	text = { trigger = { var:etpn_rec2_post ?= flag:ling } localization_key = etpn_post_ling }
+	text = { trigger = { var:etpn_rec2_post ?= flag:li_perverse } localization_key = etpn_post_li_perverse }
+	text = { trigger = { var:etpn_rec2_post ?= flag:huai } localization_key = etpn_post_huai }
+	text = { trigger = { var:etpn_rec2_post ?= flag:kang } localization_key = etpn_post_kang }
+	text = { trigger = { var:etpn_rec2_post ?= flag:an } localization_key = etpn_post_an }
+	text = { fallback = yes localization_key = etpn_post_wen }
+}
+
+etpn_rec3_post_loc = {
+	type = character
+	text = { trigger = { var:etpn_rec3_post ?= flag:li } localization_key = etpn_post_li }
+	text = { trigger = { var:etpn_rec3_post ?= flag:gao } localization_key = etpn_post_gao }
+	text = { trigger = { var:etpn_rec3_post ?= flag:lie } localization_key = etpn_post_lie }
+	text = { trigger = { var:etpn_rec3_post ?= flag:huangyang } localization_key = etpn_post_huangyang }
+	text = { trigger = { var:etpn_rec3_post ?= flag:youli } localization_key = etpn_post_youli }
+	text = { trigger = { var:etpn_rec3_post ?= flag:hun } localization_key = etpn_post_hun }
+	text = { trigger = { var:etpn_rec3_post ?= flag:dao } localization_key = etpn_post_dao }
+	text = { trigger = { var:etpn_rec3_post ?= flag:min } localization_key = etpn_post_min }
+	text = { trigger = { var:etpn_rec3_post ?= flag:xuanming } localization_key = etpn_post_xuanming }
+	text = { trigger = { var:etpn_rec3_post ?= flag:wei } localization_key = etpn_post_wei }
+	text = { trigger = { var:etpn_rec3_post ?= flag:yi } localization_key = etpn_post_yi }
+	text = { trigger = { var:etpn_rec3_post ?= flag:kang } localization_key = etpn_post_kang }
+	text = { trigger = { var:etpn_rec3_post ?= flag:xian } localization_key = etpn_post_xian }
+	text = { trigger = { var:etpn_rec3_post ?= flag:zhe } localization_key = etpn_post_zhe }
+	text = { trigger = { var:etpn_rec3_post ?= flag:shun } localization_key = etpn_post_shun }
+	text = { trigger = { var:etpn_rec3_post ?= flag:jian } localization_key = etpn_post_jian }
+	text = { fallback = yes localization_key = etpn_post_wen }
+}
