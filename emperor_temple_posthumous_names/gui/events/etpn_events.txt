@@ -1,0 +1,541 @@
+﻿namespace = etpn_events
+
+# ==============================================================================
+# 0001: 主事件 - 議定先帝廟號與諡號
+# ==============================================================================
+etpn_events.0001 = {
+	type = character_event
+	title = etpn_events.0001.t
+	desc = {
+		desc = etpn_events.0001.desc.intro
+		first_valid = {
+			triggered_desc = {
+				trigger = {
+					var:etpn_stat_tyranny >= 55
+				}
+				desc = etpn_events.0001.desc.severe_malignant
+			}
+			triggered_desc = {
+				trigger = {
+					var:etpn_stat_malignant >= 1
+				}
+				desc = etpn_events.0001.desc.malignant
+			}
+			desc = etpn_events.0001.desc.virtuous
+		}
+	}
+	theme = crown
+	left_portrait = {
+		character = root
+		animation = sadness
+	}
+	right_portrait = {
+		character = scope:deceased_emperor
+		animation = idle
+	}
+
+	trigger = {
+		exists = scope:deceased_emperor
+	}
+
+	# 選項 A：主推薦（最貼合生平功過）
+	option = {
+		name = etpn_events.0001.a
+		scope:deceased_emperor = {
+			etpn_apply_honorific_effect = {
+				TEMPLE = root.var:etpn_rec1_temple
+				POST = root.var:etpn_rec1_post
+			}
+		}
+		add_prestige = 150
+		if = {
+			limit = { government_allows = merit }
+			change_merit = 50
+		}
+		ai_chance = { base = 100 }
+	}
+
+	# 選項 B：宗室褒揚方案
+	option = {
+		name = etpn_events.0001.b
+		scope:deceased_emperor = {
+			etpn_apply_honorific_effect = {
+				TEMPLE = root.var:etpn_rec2_temple
+				POST = root.var:etpn_rec2_post
+			}
+		}
+		add_prestige = 100
+		dynasty ?= { add_dynasty_prestige = 75 }
+		ai_chance = { base = 20 }
+	}
+
+	# 選項 C：史官直筆方案
+	option = {
+		name = etpn_events.0001.c
+		scope:deceased_emperor = {
+			etpn_apply_honorific_effect = {
+				TEMPLE = root.var:etpn_rec3_temple
+				POST = root.var:etpn_rec3_post
+			}
+		}
+		add_piety = 100
+		if = {
+			limit = { government_allows = merit }
+			change_merit = 75
+		}
+		ai_chance = { base = 10 }
+	}
+
+	# 選項 E：暫不追尊
+	option = {
+		name = etpn_events.0001.e
+		ai_chance = { base = 0 }
+	}
+
+	# 選項 D（最下方）：玩家自訂廟號與諡號（手寫輸入 或 全史庫自由組合）
+	option = {
+		name = etpn_events.0001.d
+		trigger_event = etpn_events.0002
+		ai_chance = { base = 0 }
+	}
+}
+
+# ==============================================================================
+# 0002: 自訂方式選單
+# ==============================================================================
+etpn_events.0002 = {
+	type = character_event
+	title = etpn_events.0002.t
+	desc = etpn_events.0002.desc
+	theme = crown
+	left_portrait = {
+		character = root
+		animation = thinking
+	}
+	right_portrait = {
+		character = scope:deceased_emperor
+		animation = idle
+	}
+
+	# 手寫輸入任意廟號與諡號
+	option = {
+		name = etpn_events.0002.a
+		trigger_event = etpn_events.0003
+	}
+
+	# 從中國歷代廟號諡號庫自由點選組合
+	option = {
+		name = etpn_events.0002.b
+		trigger_event = etpn_events.0010
+	}
+
+	# 返回建議方案（僅當從駕崩事件進入時顯示）
+	option = {
+		name = etpn_events.0002.c
+		trigger = { has_variable = etpn_rec1_temple }
+		trigger_event = etpn_events.0001
+	}
+
+	# 返回追封前任皇帝名單（僅當從決議進入時顯示）
+	option = {
+		name = etpn_events.0002.d
+		trigger = { NOT = { has_variable = etpn_rec1_temple } }
+		trigger_event = etpn_events.0100
+	}
+}
+
+# ==============================================================================
+# 0003: 手寫輸入自訂稱號
+# ==============================================================================
+etpn_events.0003 = {
+	type = character_event
+	title = etpn_events.0003.t
+	desc = etpn_events.0003.desc
+	theme = crown
+	left_portrait = {
+		character = root
+		animation = writing
+	}
+	right_portrait = {
+		character = scope:deceased_emperor
+		animation = idle
+	}
+
+	# 建立一個「尊號載體」角色：玩家在輸入框中改的是它的名字，
+	# 最終稱號文字由它的名字提供（原版只有取名控件能讓玩家輸入任意文字）
+	immediate = {
+		create_character = {
+			name = etpn_custom_input_default
+			age = 30
+			gender = male
+			culture = root.culture
+			faith = root.faith
+			location = root.capital_province
+			dynasty = none
+			save_scope_as = etpn_name_holder
+		}
+	}
+
+	widget = {
+		gui = "event_window_widget_name_child"
+		container = "dynamic_birth_name"
+		controller = name_character
+		name = name_character
+		setup_scope = { scope:etpn_name_holder = { save_scope_as = name_character_target } }
+	}
+
+	option = {
+		name = etpn_events.0003.a
+		scope:deceased_emperor = {
+			# 王朝範圍不支援變數，故存在先帝角色自身
+			set_variable = {
+				name = etpn_custom_holder
+				value = scope:etpn_name_holder
+			}
+			give_nickname = nick_etpn_custom_input
+		}
+		# 注意：此處不立刻讓載體角色消失，避免控件尚未把輸入的名字寫入就被處理
+		add_prestige = 100
+	}
+	option = {
+		name = etpn_events.0003.b
+		scope:etpn_name_holder = {
+			death = { death_reason = death_vanished }
+		}
+		trigger_event = etpn_events.0002
+	}
+}
+
+# ==============================================================================
+# 0010: 自訂選單第一階段 - 選擇廟號類別
+# ==============================================================================
+etpn_events.0010 = {
+	type = character_event
+	title = etpn_events.0010.t
+	desc = etpn_events.0010.desc
+	theme = crown
+	left_portrait = { character = root animation = thinking }
+	right_portrait = { character = scope:deceased_emperor animation = idle }
+
+	option = {
+		name = etpn_events.0010.cat_founder
+		trigger_event = etpn_events.0011
+	}
+	option = {
+		name = etpn_events.0010.cat_virtue
+		trigger_event = etpn_events.0012
+	}
+	option = {
+		name = etpn_events.0010.cat_revival
+		trigger_event = etpn_events.0013
+	}
+	option = {
+		name = etpn_events.0010.cat_ordinary
+		trigger_event = etpn_events.0014
+	}
+	option = {
+		name = etpn_events.0010.cat_decline
+		trigger_event = etpn_events.0015
+	}
+	option = {
+		name = etpn_events.0010.cat_none
+		set_variable = { name = etpn_chosen_temple value = flag:none }
+		trigger_event = etpn_events.0020
+	}
+	option = {
+		name = etpn_events.0010.back
+		trigger_event = etpn_events.0002
+	}
+}
+
+# 0011: 廟號子選單 - 開國與功業類
+etpn_events.0011 = {
+	type = character_event
+	title = etpn_events.0011.t
+	desc = etpn_events.0011.desc
+	theme = crown
+	left_portrait = { character = root animation = thinking }
+
+	option = { name = etpn_temple_taizu custom_tooltip = etpn_temple_taizu_tip set_variable = { name = etpn_chosen_temple value = flag:taizu } trigger_event = etpn_events.0020 }
+	option = { name = etpn_temple_gaozu custom_tooltip = etpn_temple_gaozu_tip set_variable = { name = etpn_chosen_temple value = flag:gaozu } trigger_event = etpn_events.0020 }
+	option = { name = etpn_temple_taizong custom_tooltip = etpn_temple_taizong_tip set_variable = { name = etpn_chosen_temple value = flag:taizong } trigger_event = etpn_events.0020 }
+	option = { name = etpn_temple_shizu custom_tooltip = etpn_temple_shizu_tip set_variable = { name = etpn_chosen_temple value = flag:shizu } trigger_event = etpn_events.0020 }
+	option = { name = etpn_temple_shizong custom_tooltip = etpn_temple_shizong_tip set_variable = { name = etpn_chosen_temple value = flag:shizong } trigger_event = etpn_events.0020 }
+	option = { name = etpn_temple_chengzu custom_tooltip = etpn_temple_chengzu_tip set_variable = { name = etpn_chosen_temple value = flag:chengzu } trigger_event = etpn_events.0020 }
+	option = { name = etpn_temple_shengzu custom_tooltip = etpn_temple_shengzu_tip set_variable = { name = etpn_chosen_temple value = flag:shengzu } trigger_event = etpn_events.0020 }
+	option = { name = etpn_temple_gaozong custom_tooltip = etpn_temple_gaozong_tip set_variable = { name = etpn_chosen_temple value = flag:gaozong } trigger_event = etpn_events.0020 }
+	option = { name = etpn_temple_xuanzong_xuan custom_tooltip = etpn_temple_xuanzong_xuan_tip set_variable = { name = etpn_chosen_temple value = flag:xuanzong_xuan } trigger_event = etpn_events.0020 }
+	option = { name = etpn_common_back trigger_event = etpn_events.0010 }
+}
+
+# 0012: 廟號子選單 - 仁德與文治類
+etpn_events.0012 = {
+	type = character_event
+	title = etpn_events.0012.t
+	desc = etpn_events.0012.desc
+	theme = crown
+	left_portrait = { character = root animation = thinking }
+
+	option = { name = etpn_temple_renzong custom_tooltip = etpn_temple_renzong_tip set_variable = { name = etpn_chosen_temple value = flag:renzong } trigger_event = etpn_events.0020 }
+	option = { name = etpn_temple_xuanzong custom_tooltip = etpn_temple_xuanzong_tip set_variable = { name = etpn_chosen_temple value = flag:xuanzong } trigger_event = etpn_events.0020 }
+	option = { name = etpn_temple_wenzong custom_tooltip = etpn_temple_wenzong_tip set_variable = { name = etpn_chosen_temple value = flag:wenzong } trigger_event = etpn_events.0020 }
+	option = { name = etpn_temple_jingzong custom_tooltip = etpn_temple_jingzong_tip set_variable = { name = etpn_chosen_temple value = flag:jingzong } trigger_event = etpn_events.0020 }
+	option = { name = etpn_temple_mingzong custom_tooltip = etpn_temple_mingzong_tip set_variable = { name = etpn_chosen_temple value = flag:mingzong } trigger_event = etpn_events.0020 }
+	option = { name = etpn_temple_xiaozong custom_tooltip = etpn_temple_xiaozong_tip set_variable = { name = etpn_chosen_temple value = flag:xiaozong } trigger_event = etpn_events.0020 }
+	option = { name = etpn_temple_xianzong custom_tooltip = etpn_temple_xianzong_tip set_variable = { name = etpn_chosen_temple value = flag:xianzong } trigger_event = etpn_events.0020 }
+	option = { name = etpn_temple_zhangzong custom_tooltip = etpn_temple_zhangzong_tip set_variable = { name = etpn_chosen_temple value = flag:zhangzong } trigger_event = etpn_events.0020 }
+	option = { name = etpn_temple_hezong custom_tooltip = etpn_temple_hezong_tip set_variable = { name = etpn_chosen_temple value = flag:hezong } trigger_event = etpn_events.0020 }
+	option = { name = etpn_common_back trigger_event = etpn_events.0010 }
+}
+
+# 0013: 廟號子選單 - 中興與勵精類
+etpn_events.0013 = {
+	type = character_event
+	title = etpn_events.0013.t
+	desc = etpn_events.0013.desc
+	theme = crown
+	left_portrait = { character = root animation = thinking }
+
+	option = { name = etpn_temple_zhongzong custom_tooltip = etpn_temple_zhongzong_tip set_variable = { name = etpn_chosen_temple value = flag:zhongzong } trigger_event = etpn_events.0020 }
+	option = { name = etpn_temple_guangzong custom_tooltip = etpn_temple_guangzong_tip set_variable = { name = etpn_chosen_temple value = flag:guangzong } trigger_event = etpn_events.0020 }
+	option = { name = etpn_temple_suzong custom_tooltip = etpn_temple_suzong_tip set_variable = { name = etpn_chosen_temple value = flag:suzong } trigger_event = etpn_events.0020 }
+	option = { name = etpn_temple_xingzong custom_tooltip = etpn_temple_xingzong_tip set_variable = { name = etpn_chosen_temple value = flag:xingzong } trigger_event = etpn_events.0020 }
+	option = { name = etpn_temple_muzong custom_tooltip = etpn_temple_muzong_tip set_variable = { name = etpn_chosen_temple value = flag:muzong } trigger_event = etpn_events.0020 }
+	option = { name = etpn_temple_yizong custom_tooltip = etpn_temple_yizong_tip set_variable = { name = etpn_chosen_temple value = flag:yizong } trigger_event = etpn_events.0020 }
+	option = { name = etpn_common_back trigger_event = etpn_events.0010 }
+}
+
+# 0014: 廟號子選單 - 守成與平庸類
+etpn_events.0014 = {
+	type = character_event
+	title = etpn_events.0014.t
+	desc = etpn_events.0014.desc
+	theme = crown
+	left_portrait = { character = root animation = thinking }
+
+	option = { name = etpn_temple_huizong custom_tooltip = etpn_temple_huizong_tip set_variable = { name = etpn_chosen_temple value = flag:huizong } trigger_event = etpn_events.0020 }
+	option = { name = etpn_temple_shunzong custom_tooltip = etpn_temple_shunzong_tip set_variable = { name = etpn_chosen_temple value = flag:shunzong } trigger_event = etpn_events.0020 }
+	option = { name = etpn_temple_jianzong custom_tooltip = etpn_temple_jianzong_tip set_variable = { name = etpn_chosen_temple value = flag:jianzong } trigger_event = etpn_events.0020 }
+	option = { name = etpn_temple_jingzong_respect custom_tooltip = etpn_temple_jingzong_respect_tip set_variable = { name = etpn_chosen_temple value = flag:jingzong_respect } trigger_event = etpn_events.0020 }
+	option = { name = etpn_temple_dingzong custom_tooltip = etpn_temple_dingzong_tip set_variable = { name = etpn_chosen_temple value = flag:dingzong } trigger_event = etpn_events.0020 }
+	option = { name = etpn_temple_pingzong custom_tooltip = etpn_temple_pingzong_tip set_variable = { name = etpn_chosen_temple value = flag:pingzong } trigger_event = etpn_events.0020 }
+	option = { name = etpn_temple_yuanzong custom_tooltip = etpn_temple_yuanzong_tip set_variable = { name = etpn_chosen_temple value = flag:yuanzong } trigger_event = etpn_events.0020 }
+	option = { name = etpn_temple_daizong custom_tooltip = etpn_temple_daizong_tip set_variable = { name = etpn_chosen_temple value = flag:daizong } trigger_event = etpn_events.0020 }
+	option = { name = etpn_temple_anzong custom_tooltip = etpn_temple_anzong_tip set_variable = { name = etpn_chosen_temple value = flag:anzong } trigger_event = etpn_events.0020 }
+	option = { name = etpn_common_back trigger_event = etpn_events.0010 }
+}
+
+# 0015: 廟號子選單 - 衰敗與末世追思類
+etpn_events.0015 = {
+	type = character_event
+	title = etpn_events.0015.t
+	desc = etpn_events.0015.desc
+	theme = crown
+	left_portrait = { character = root animation = thinking }
+
+	option = { name = etpn_temple_dezong custom_tooltip = etpn_temple_dezong_tip set_variable = { name = etpn_chosen_temple value = flag:dezong } trigger_event = etpn_events.0020 }
+	option = { name = etpn_temple_xizong custom_tooltip = etpn_temple_xizong_tip set_variable = { name = etpn_chosen_temple value = flag:xizong } trigger_event = etpn_events.0020 }
+	option = { name = etpn_temple_zhaozong custom_tooltip = etpn_temple_zhaozong_tip set_variable = { name = etpn_chosen_temple value = flag:zhaozong } trigger_event = etpn_events.0020 }
+	option = { name = etpn_temple_aizong custom_tooltip = etpn_temple_aizong_tip set_variable = { name = etpn_chosen_temple value = flag:aizong } trigger_event = etpn_events.0020 }
+	option = { name = etpn_temple_sizong custom_tooltip = etpn_temple_sizong_tip set_variable = { name = etpn_chosen_temple value = flag:sizong } trigger_event = etpn_events.0020 }
+	option = { name = etpn_temple_ningzong custom_tooltip = etpn_temple_ningzong_tip set_variable = { name = etpn_chosen_temple value = flag:ningzong } trigger_event = etpn_events.0020 }
+	option = { name = etpn_temple_duzong custom_tooltip = etpn_temple_duzong_tip set_variable = { name = etpn_chosen_temple value = flag:duzong } trigger_event = etpn_events.0020 }
+	option = { name = etpn_temple_lizong custom_tooltip = etpn_temple_lizong_tip set_variable = { name = etpn_chosen_temple value = flag:lizong } trigger_event = etpn_events.0020 }
+	option = { name = etpn_temple_gongzong custom_tooltip = etpn_temple_gongzong_tip set_variable = { name = etpn_chosen_temple value = flag:gongzong } trigger_event = etpn_events.0020 }
+	option = { name = etpn_temple_duanzong custom_tooltip = etpn_temple_duanzong_tip set_variable = { name = etpn_chosen_temple value = flag:duanzong } trigger_event = etpn_events.0020 }
+	option = { name = etpn_temple_huaizong custom_tooltip = etpn_temple_huaizong_tip set_variable = { name = etpn_chosen_temple value = flag:huaizong } trigger_event = etpn_events.0020 }
+	option = { name = etpn_common_back trigger_event = etpn_events.0010 }
+}
+
+# ==============================================================================
+# 0020: 自訂選單第二階段 - 選擇諡號類別
+# ==============================================================================
+etpn_events.0020 = {
+	type = character_event
+	title = etpn_events.0020.t
+	desc = etpn_events.0020.desc
+	theme = crown
+	left_portrait = { character = root animation = thinking }
+	right_portrait = { character = scope:deceased_emperor animation = idle }
+
+	option = { name = etpn_events.0020.upper_civil trigger_event = etpn_events.0021 }
+	option = { name = etpn_events.0020.upper_martial trigger_event = etpn_events.0022 }
+	option = { name = etpn_events.0020.upper_peace trigger_event = etpn_events.0023 }
+	option = { name = etpn_events.0020.double trigger_event = etpn_events.0024 }
+	option = { name = etpn_events.0020.middle trigger_event = etpn_events.0025 }
+	option = { name = etpn_events.0020.lower trigger_event = etpn_events.0026 }
+	option = { name = etpn_common_back trigger_event = etpn_events.0010 }
+}
+
+# 0021: 上諡 - 文治仁孝類
+etpn_events.0021 = {
+	type = character_event
+	title = etpn_events.0021.t
+	desc = etpn_events.0021.desc
+	theme = crown
+	left_portrait = { character = root animation = thinking }
+
+	option = { name = etpn_post_wen custom_tooltip = etpn_post_wen_tip scope:deceased_emperor = { etpn_apply_honorific_effect = { TEMPLE = root.var:etpn_chosen_temple POST = flag:wen } } add_prestige = 100 }
+	option = { name = etpn_post_ren custom_tooltip = etpn_post_ren_tip scope:deceased_emperor = { etpn_apply_honorific_effect = { TEMPLE = root.var:etpn_chosen_temple POST = flag:ren } } add_prestige = 100 }
+	option = { name = etpn_post_xiao custom_tooltip = etpn_post_xiao_tip scope:deceased_emperor = { etpn_apply_honorific_effect = { TEMPLE = root.var:etpn_chosen_temple POST = flag:xiao } } add_prestige = 100 }
+	option = { name = etpn_post_ming custom_tooltip = etpn_post_ming_tip scope:deceased_emperor = { etpn_apply_honorific_effect = { TEMPLE = root.var:etpn_chosen_temple POST = flag:ming } } add_prestige = 100 }
+	option = { name = etpn_post_xuan custom_tooltip = etpn_post_xuan_tip scope:deceased_emperor = { etpn_apply_honorific_effect = { TEMPLE = root.var:etpn_chosen_temple POST = flag:xuan } } add_prestige = 100 }
+	option = { name = etpn_post_jing custom_tooltip = etpn_post_jing_tip scope:deceased_emperor = { etpn_apply_honorific_effect = { TEMPLE = root.var:etpn_chosen_temple POST = flag:jing } } add_prestige = 100 }
+	option = { name = etpn_post_zhang custom_tooltip = etpn_post_zhang_tip scope:deceased_emperor = { etpn_apply_honorific_effect = { TEMPLE = root.var:etpn_chosen_temple POST = flag:zhang } } add_prestige = 100 }
+	option = { name = etpn_post_xian custom_tooltip = etpn_post_xian_tip scope:deceased_emperor = { etpn_apply_honorific_effect = { TEMPLE = root.var:etpn_chosen_temple POST = flag:xian } } add_prestige = 100 }
+	option = { name = etpn_post_rui custom_tooltip = etpn_post_rui_tip scope:deceased_emperor = { etpn_apply_honorific_effect = { TEMPLE = root.var:etpn_chosen_temple POST = flag:rui } } add_prestige = 100 }
+	option = { name = etpn_post_zhe custom_tooltip = etpn_post_zhe_tip scope:deceased_emperor = { etpn_apply_honorific_effect = { TEMPLE = root.var:etpn_chosen_temple POST = flag:zhe } } add_prestige = 100 }
+	option = { name = etpn_post_de custom_tooltip = etpn_post_de_tip scope:deceased_emperor = { etpn_apply_honorific_effect = { TEMPLE = root.var:etpn_chosen_temple POST = flag:de } } add_prestige = 100 }
+	option = { name = etpn_post_sheng custom_tooltip = etpn_post_sheng_tip scope:deceased_emperor = { etpn_apply_honorific_effect = { TEMPLE = root.var:etpn_chosen_temple POST = flag:sheng } } add_prestige = 100 }
+	option = { name = etpn_common_back trigger_event = etpn_events.0020 }
+}
+
+# 0022: 上諡 - 武功威烈類
+etpn_events.0022 = {
+	type = character_event
+	title = etpn_events.0022.t
+	desc = etpn_events.0022.desc
+	theme = crown
+	left_portrait = { character = root animation = thinking }
+
+	option = { name = etpn_post_wu custom_tooltip = etpn_post_wu_tip scope:deceased_emperor = { etpn_apply_honorific_effect = { TEMPLE = root.var:etpn_chosen_temple POST = flag:wu } } add_prestige = 100 }
+	option = { name = etpn_post_gao custom_tooltip = etpn_post_gao_tip scope:deceased_emperor = { etpn_apply_honorific_effect = { TEMPLE = root.var:etpn_chosen_temple POST = flag:gao } } add_prestige = 100 }
+	option = { name = etpn_post_guang custom_tooltip = etpn_post_guang_tip scope:deceased_emperor = { etpn_apply_honorific_effect = { TEMPLE = root.var:etpn_chosen_temple POST = flag:guang } } add_prestige = 100 }
+	option = { name = etpn_post_shen custom_tooltip = etpn_post_shen_tip scope:deceased_emperor = { etpn_apply_honorific_effect = { TEMPLE = root.var:etpn_chosen_temple POST = flag:shen } } add_prestige = 100 }
+	option = { name = etpn_post_lie custom_tooltip = etpn_post_lie_tip scope:deceased_emperor = { etpn_apply_honorific_effect = { TEMPLE = root.var:etpn_chosen_temple POST = flag:lie } } add_prestige = 100 }
+	option = { name = etpn_post_wei custom_tooltip = etpn_post_wei_tip scope:deceased_emperor = { etpn_apply_honorific_effect = { TEMPLE = root.var:etpn_chosen_temple POST = flag:wei } } add_prestige = 100 }
+	option = { name = etpn_post_huan custom_tooltip = etpn_post_huan_tip scope:deceased_emperor = { etpn_apply_honorific_effect = { TEMPLE = root.var:etpn_chosen_temple POST = flag:huan } } add_prestige = 100 }
+	option = { name = etpn_post_yong custom_tooltip = etpn_post_yong_tip scope:deceased_emperor = { etpn_apply_honorific_effect = { TEMPLE = root.var:etpn_chosen_temple POST = flag:yong } } add_prestige = 100 }
+	option = { name = etpn_post_yi custom_tooltip = etpn_post_yi_tip scope:deceased_emperor = { etpn_apply_honorific_effect = { TEMPLE = root.var:etpn_chosen_temple POST = flag:yi } } add_prestige = 100 }
+	option = { name = etpn_post_zhuang custom_tooltip = etpn_post_zhuang_tip scope:deceased_emperor = { etpn_apply_honorific_effect = { TEMPLE = root.var:etpn_chosen_temple POST = flag:zhuang } } add_prestige = 100 }
+	option = { name = etpn_post_ying custom_tooltip = etpn_post_ying_tip scope:deceased_emperor = { etpn_apply_honorific_effect = { TEMPLE = root.var:etpn_chosen_temple POST = flag:ying } } add_prestige = 100 }
+	option = { name = etpn_post_su custom_tooltip = etpn_post_su_tip scope:deceased_emperor = { etpn_apply_honorific_effect = { TEMPLE = root.var:etpn_chosen_temple POST = flag:su } } add_prestige = 100 }
+	option = { name = etpn_common_back trigger_event = etpn_events.0020 }
+}
+
+# 0023: 上諡 - 康寧恭順類
+etpn_events.0023 = {
+	type = character_event
+	title = etpn_events.0023.t
+	desc = etpn_events.0023.desc
+	theme = crown
+	left_portrait = { character = root animation = thinking }
+
+	option = { name = etpn_post_cheng custom_tooltip = etpn_post_cheng_tip scope:deceased_emperor = { etpn_apply_honorific_effect = { TEMPLE = root.var:etpn_chosen_temple POST = flag:cheng } } add_prestige = 100 }
+	option = { name = etpn_post_kang custom_tooltip = etpn_post_kang_tip scope:deceased_emperor = { etpn_apply_honorific_effect = { TEMPLE = root.var:etpn_chosen_temple POST = flag:kang } } add_prestige = 100 }
+	option = { name = etpn_post_hui custom_tooltip = etpn_post_hui_tip scope:deceased_emperor = { etpn_apply_honorific_effect = { TEMPLE = root.var:etpn_chosen_temple POST = flag:hui } } add_prestige = 100 }
+	option = { name = etpn_post_zhao custom_tooltip = etpn_post_zhao_tip scope:deceased_emperor = { etpn_apply_honorific_effect = { TEMPLE = root.var:etpn_chosen_temple POST = flag:zhao } } add_prestige = 100 }
+	option = { name = etpn_post_yuan custom_tooltip = etpn_post_yuan_tip scope:deceased_emperor = { etpn_apply_honorific_effect = { TEMPLE = root.var:etpn_chosen_temple POST = flag:yuan } } add_prestige = 100 }
+	option = { name = etpn_post_he custom_tooltip = etpn_post_he_tip scope:deceased_emperor = { etpn_apply_honorific_effect = { TEMPLE = root.var:etpn_chosen_temple POST = flag:he } } add_prestige = 100 }
+	option = { name = etpn_post_ping custom_tooltip = etpn_post_ping_tip scope:deceased_emperor = { etpn_apply_honorific_effect = { TEMPLE = root.var:etpn_chosen_temple POST = flag:ping } } add_prestige = 100 }
+	option = { name = etpn_post_jing_respect custom_tooltip = etpn_post_jing_respect_tip scope:deceased_emperor = { etpn_apply_honorific_effect = { TEMPLE = root.var:etpn_chosen_temple POST = flag:jing_respect } } add_prestige = 100 }
+	option = { name = etpn_post_gong custom_tooltip = etpn_post_gong_tip scope:deceased_emperor = { etpn_apply_honorific_effect = { TEMPLE = root.var:etpn_chosen_temple POST = flag:gong } } add_prestige = 100 }
+	option = { name = etpn_post_jing_peace custom_tooltip = etpn_post_jing_peace_tip scope:deceased_emperor = { etpn_apply_honorific_effect = { TEMPLE = root.var:etpn_chosen_temple POST = flag:jing_peace } } add_prestige = 100 }
+	option = { name = etpn_post_jian custom_tooltip = etpn_post_jian_tip scope:deceased_emperor = { etpn_apply_honorific_effect = { TEMPLE = root.var:etpn_chosen_temple POST = flag:jian } } add_prestige = 100 }
+	option = { name = etpn_post_zhen custom_tooltip = etpn_post_zhen_tip scope:deceased_emperor = { etpn_apply_honorific_effect = { TEMPLE = root.var:etpn_chosen_temple POST = flag:zhen } } add_prestige = 100 }
+	option = { name = etpn_post_jie custom_tooltip = etpn_post_jie_tip scope:deceased_emperor = { etpn_apply_honorific_effect = { TEMPLE = root.var:etpn_chosen_temple POST = flag:jie } } add_prestige = 100 }
+	option = { name = etpn_post_ding custom_tooltip = etpn_post_ding_tip scope:deceased_emperor = { etpn_apply_honorific_effect = { TEMPLE = root.var:etpn_chosen_temple POST = flag:ding } } add_prestige = 100 }
+	option = { name = etpn_post_xi custom_tooltip = etpn_post_xi_tip scope:deceased_emperor = { etpn_apply_honorific_effect = { TEMPLE = root.var:etpn_chosen_temple POST = flag:xi } } add_prestige = 100 }
+	option = { name = etpn_post_chun custom_tooltip = etpn_post_chun_tip scope:deceased_emperor = { etpn_apply_honorific_effect = { TEMPLE = root.var:etpn_chosen_temple POST = flag:chun } } add_prestige = 100 }
+	option = { name = etpn_post_yu custom_tooltip = etpn_post_yu_tip scope:deceased_emperor = { etpn_apply_honorific_effect = { TEMPLE = root.var:etpn_chosen_temple POST = flag:yu } } add_prestige = 100 }
+	option = { name = etpn_post_duan custom_tooltip = etpn_post_duan_tip scope:deceased_emperor = { etpn_apply_honorific_effect = { TEMPLE = root.var:etpn_chosen_temple POST = flag:duan } } add_prestige = 100 }
+	option = { name = etpn_post_shun custom_tooltip = etpn_post_shun_tip scope:deceased_emperor = { etpn_apply_honorific_effect = { TEMPLE = root.var:etpn_chosen_temple POST = flag:shun } } add_prestige = 100 }
+	option = { name = etpn_post_an custom_tooltip = etpn_post_an_tip scope:deceased_emperor = { etpn_apply_honorific_effect = { TEMPLE = root.var:etpn_chosen_temple POST = flag:an } } add_prestige = 100 }
+	option = { name = etpn_post_ning custom_tooltip = etpn_post_ning_tip scope:deceased_emperor = { etpn_apply_honorific_effect = { TEMPLE = root.var:etpn_chosen_temple POST = flag:ning } } add_prestige = 100 }
+	option = { name = etpn_common_back trigger_event = etpn_events.0020 }
+}
+
+# 0024: 雙字複合美諡
+etpn_events.0024 = {
+	type = character_event
+	title = etpn_events.0024.t
+	desc = etpn_events.0024.desc
+	theme = crown
+	left_portrait = { character = root animation = thinking }
+
+	option = { name = etpn_post_wenjing custom_tooltip = etpn_post_wenjing_tip scope:deceased_emperor = { etpn_apply_honorific_effect = { TEMPLE = root.var:etpn_chosen_temple POST = flag:wenjing } } add_prestige = 120 }
+	option = { name = etpn_post_wulie custom_tooltip = etpn_post_wulie_tip scope:deceased_emperor = { etpn_apply_honorific_effect = { TEMPLE = root.var:etpn_chosen_temple POST = flag:wulie } } add_prestige = 120 }
+	option = { name = etpn_post_xuanming custom_tooltip = etpn_post_xuanming_tip scope:deceased_emperor = { etpn_apply_honorific_effect = { TEMPLE = root.var:etpn_chosen_temple POST = flag:xuanming } } add_prestige = 120 }
+	option = { name = etpn_post_xiaowen custom_tooltip = etpn_post_xiaowen_tip scope:deceased_emperor = { etpn_apply_honorific_effect = { TEMPLE = root.var:etpn_chosen_temple POST = flag:xiaowen } } add_prestige = 120 }
+	option = { name = etpn_post_renxiao custom_tooltip = etpn_post_renxiao_tip scope:deceased_emperor = { etpn_apply_honorific_effect = { TEMPLE = root.var:etpn_chosen_temple POST = flag:renxiao } } add_prestige = 120 }
+	option = { name = etpn_post_shenwu custom_tooltip = etpn_post_shenwu_tip scope:deceased_emperor = { etpn_apply_honorific_effect = { TEMPLE = root.var:etpn_chosen_temple POST = flag:shenwu } } add_prestige = 120 }
+	option = { name = etpn_post_shengwen custom_tooltip = etpn_post_shengwen_tip scope:deceased_emperor = { etpn_apply_honorific_effect = { TEMPLE = root.var:etpn_chosen_temple POST = flag:shengwen } } add_prestige = 120 }
+	option = { name = etpn_post_gongshun custom_tooltip = etpn_post_gongshun_tip scope:deceased_emperor = { etpn_apply_honorific_effect = { TEMPLE = root.var:etpn_chosen_temple POST = flag:gongshun } } add_prestige = 120 }
+	option = { name = etpn_post_kangding custom_tooltip = etpn_post_kangding_tip scope:deceased_emperor = { etpn_apply_honorific_effect = { TEMPLE = root.var:etpn_chosen_temple POST = flag:kangding } } add_prestige = 120 }
+	option = { name = etpn_post_mingzhe custom_tooltip = etpn_post_mingzhe_tip scope:deceased_emperor = { etpn_apply_honorific_effect = { TEMPLE = root.var:etpn_chosen_temple POST = flag:mingzhe } } add_prestige = 120 }
+	option = { name = etpn_common_back trigger_event = etpn_events.0020 }
+}
+
+# 0025: 中諡（平諡 / 憐惜）
+etpn_events.0025 = {
+	type = character_event
+	title = etpn_events.0025.t
+	desc = etpn_events.0025.desc
+	theme = crown
+	left_portrait = { character = root animation = sadness }
+
+	option = { name = etpn_post_huai custom_tooltip = etpn_post_huai_tip scope:deceased_emperor = { etpn_apply_honorific_effect = { TEMPLE = root.var:etpn_chosen_temple POST = flag:huai } } add_piety = 50 }
+	option = { name = etpn_post_dao custom_tooltip = etpn_post_dao_tip scope:deceased_emperor = { etpn_apply_honorific_effect = { TEMPLE = root.var:etpn_chosen_temple POST = flag:dao } } add_piety = 50 }
+	option = { name = etpn_post_ai custom_tooltip = etpn_post_ai_tip scope:deceased_emperor = { etpn_apply_honorific_effect = { TEMPLE = root.var:etpn_chosen_temple POST = flag:ai } } add_piety = 50 }
+	option = { name = etpn_post_min custom_tooltip = etpn_post_min_tip scope:deceased_emperor = { etpn_apply_honorific_effect = { TEMPLE = root.var:etpn_chosen_temple POST = flag:min } } add_piety = 50 }
+	option = { name = etpn_post_si custom_tooltip = etpn_post_si_tip scope:deceased_emperor = { etpn_apply_honorific_effect = { TEMPLE = root.var:etpn_chosen_temple POST = flag:si } } add_piety = 50 }
+	option = { name = etpn_post_chong custom_tooltip = etpn_post_chong_tip scope:deceased_emperor = { etpn_apply_honorific_effect = { TEMPLE = root.var:etpn_chosen_temple POST = flag:chong } } add_piety = 50 }
+	option = { name = etpn_post_zhi custom_tooltip = etpn_post_zhi_tip scope:deceased_emperor = { etpn_apply_honorific_effect = { TEMPLE = root.var:etpn_chosen_temple POST = flag:zhi } } add_piety = 50 }
+	option = { name = etpn_post_shang custom_tooltip = etpn_post_shang_tip scope:deceased_emperor = { etpn_apply_honorific_effect = { TEMPLE = root.var:etpn_chosen_temple POST = flag:shang } } add_piety = 50 }
+	option = { name = etpn_post_shao custom_tooltip = etpn_post_shao_tip scope:deceased_emperor = { etpn_apply_honorific_effect = { TEMPLE = root.var:etpn_chosen_temple POST = flag:shao } } add_piety = 50 }
+	option = { name = etpn_common_back trigger_event = etpn_events.0020 }
+}
+
+# 0026: 下諡（惡諡 / 貶諡）
+etpn_events.0026 = {
+	type = character_event
+	title = etpn_events.0026.t
+	desc = etpn_events.0026.desc
+	theme = crown
+	left_portrait = { character = root animation = disapproval }
+
+	option = { name = etpn_post_li custom_tooltip = etpn_post_li_tip scope:deceased_emperor = { etpn_apply_honorific_effect = { TEMPLE = root.var:etpn_chosen_temple POST = flag:li } } add_piety = 75 }
+	option = { name = etpn_post_ling custom_tooltip = etpn_post_ling_tip scope:deceased_emperor = { etpn_apply_honorific_effect = { TEMPLE = root.var:etpn_chosen_temple POST = flag:ling } } add_piety = 75 }
+	option = { name = etpn_post_you custom_tooltip = etpn_post_you_tip scope:deceased_emperor = { etpn_apply_honorific_effect = { TEMPLE = root.var:etpn_chosen_temple POST = flag:you } } add_piety = 75 }
+	option = { name = etpn_post_yang custom_tooltip = etpn_post_yang_tip scope:deceased_emperor = { etpn_apply_honorific_effect = { TEMPLE = root.var:etpn_chosen_temple POST = flag:yang } } add_piety = 75 }
+	option = { name = etpn_post_huang custom_tooltip = etpn_post_huang_tip scope:deceased_emperor = { etpn_apply_honorific_effect = { TEMPLE = root.var:etpn_chosen_temple POST = flag:huang } } add_piety = 75 }
+	option = { name = etpn_post_hun custom_tooltip = etpn_post_hun_tip scope:deceased_emperor = { etpn_apply_honorific_effect = { TEMPLE = root.var:etpn_chosen_temple POST = flag:hun } } add_piety = 75 }
+	option = { name = etpn_post_luan custom_tooltip = etpn_post_luan_tip scope:deceased_emperor = { etpn_apply_honorific_effect = { TEMPLE = root.var:etpn_chosen_temple POST = flag:luan } } add_piety = 75 }
+	option = { name = etpn_post_li_perverse custom_tooltip = etpn_post_li_perverse_tip scope:deceased_emperor = { etpn_apply_honorific_effect = { TEMPLE = root.var:etpn_chosen_temple POST = flag:li_perverse } } add_piety = 75 }
+	option = { name = etpn_post_huo custom_tooltip = etpn_post_huo_tip scope:deceased_emperor = { etpn_apply_honorific_effect = { TEMPLE = root.var:etpn_chosen_temple POST = flag:huo } } add_piety = 75 }
+	option = { name = etpn_post_nue custom_tooltip = etpn_post_nue_tip scope:deceased_emperor = { etpn_apply_honorific_effect = { TEMPLE = root.var:etpn_chosen_temple POST = flag:nue } } add_piety = 75 }
+	option = { name = etpn_post_youli custom_tooltip = etpn_post_youli_tip scope:deceased_emperor = { etpn_apply_honorific_effect = { TEMPLE = root.var:etpn_chosen_temple POST = flag:youli } } add_piety = 75 }
+	option = { name = etpn_post_huangyang custom_tooltip = etpn_post_huangyang_tip scope:deceased_emperor = { etpn_apply_honorific_effect = { TEMPLE = root.var:etpn_chosen_temple POST = flag:huangyang } } add_piety = 75 }
+	option = { name = etpn_common_back trigger_event = etpn_events.0020 }
+}
+
+# ==============================================================================
+# 0100: 決議事件 - 列出本朝已駕崩的前任皇帝供重新追封
+# ==============================================================================
+etpn_events.0100 = {
+	type = character_event
+	title = etpn_events.0100.t
+	desc = etpn_events.0100.desc
+	theme = crown
+	left_portrait = {
+		character = root
+		animation = personality_honorable
+	}
+
+	option = { name = etpn_events.0100.emp1 trigger = { has_variable = etpn_past_emp_1 } var:etpn_past_emp_1 = { save_scope_as = deceased_emperor } etpn_evaluate_past_emperor_for_root_effect = yes trigger_event = etpn_events.0001 }
+	option = { name = etpn_events.0100.emp2 trigger = { has_variable = etpn_past_emp_2 } var:etpn_past_emp_2 = { save_scope_as = deceased_emperor } etpn_evaluate_past_emperor_for_root_effect = yes trigger_event = etpn_events.0001 }
+	option = { name = etpn_events.0100.emp3 trigger = { has_variable = etpn_past_emp_3 } var:etpn_past_emp_3 = { save_scope_as = deceased_emperor } etpn_evaluate_past_emperor_for_root_effect = yes trigger_event = etpn_events.0001 }
+	option = { name = etpn_events.0100.emp4 trigger = { has_variable = etpn_past_emp_4 } var:etpn_past_emp_4 = { save_scope_as = deceased_emperor } etpn_evaluate_past_emperor_for_root_effect = yes trigger_event = etpn_events.0001 }
+	option = { name = etpn_events.0100.emp5 trigger = { has_variable = etpn_past_emp_5 } var:etpn_past_emp_5 = { save_scope_as = deceased_emperor } etpn_evaluate_past_emperor_for_root_effect = yes trigger_event = etpn_events.0001 }
+	option = { name = etpn_events.0100.emp6 trigger = { has_variable = etpn_past_emp_6 } var:etpn_past_emp_6 = { save_scope_as = deceased_emperor } etpn_evaluate_past_emperor_for_root_effect = yes trigger_event = etpn_events.0001 }
+	option = { name = etpn_events.0100.emp7 trigger = { has_variable = etpn_past_emp_7 } var:etpn_past_emp_7 = { save_scope_as = deceased_emperor } etpn_evaluate_past_emperor_for_root_effect = yes trigger_event = etpn_events.0001 }
+	option = { name = etpn_events.0100.emp8 trigger = { has_variable = etpn_past_emp_8 } var:etpn_past_emp_8 = { save_scope_as = deceased_emperor } etpn_evaluate_past_emperor_for_root_effect = yes trigger_event = etpn_events.0001 }
+	option = { name = etpn_events.0100.emp9 trigger = { has_variable = etpn_past_emp_9 } var:etpn_past_emp_9 = { save_scope_as = deceased_emperor } etpn_evaluate_past_emperor_for_root_effect = yes trigger_event = etpn_events.0001 }
+	option = { name = etpn_events.0100.emp10 trigger = { has_variable = etpn_past_emp_10 } var:etpn_past_emp_10 = { save_scope_as = deceased_emperor } etpn_evaluate_past_emperor_for_root_effect = yes trigger_event = etpn_events.0001 }
+	option = { name = etpn_events.0100.emp11 trigger = { has_variable = etpn_past_emp_11 } var:etpn_past_emp_11 = { save_scope_as = deceased_emperor } etpn_evaluate_past_emperor_for_root_effect = yes trigger_event = etpn_events.0001 }
+	option = { name = etpn_events.0100.emp12 trigger = { has_variable = etpn_past_emp_12 } var:etpn_past_emp_12 = { save_scope_as = deceased_emperor } etpn_evaluate_past_emperor_for_root_effect = yes trigger_event = etpn_events.0001 }
+
+	option = {
+		name = etpn_events.0100.close
+	}
+}

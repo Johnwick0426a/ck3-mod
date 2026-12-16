@@ -1,5 +1,25 @@
 ﻿# Generated static nicknames for all Temple + Posthumous combinations
 nick_etpn_custom_input = {}
+nick_etpn_custom_input_1 = {}
+nick_etpn_custom_input_2 = {}
+nick_etpn_custom_input_3 = {}
+nick_etpn_custom_input_4 = {}
+nick_etpn_custom_input_5 = {}
+nick_etpn_custom_input_6 = {}
+nick_etpn_custom_input_7 = {}
+nick_etpn_custom_input_8 = {}
+nick_etpn_custom_input_9 = {}
+nick_etpn_custom_input_10 = {}
+nick_etpn_custom_input_11 = {}
+nick_etpn_custom_input_12 = {}
+nick_etpn_custom_input_13 = {}
+nick_etpn_custom_input_14 = {}
+nick_etpn_custom_input_15 = {}
+nick_etpn_custom_input_16 = {}
+nick_etpn_custom_input_17 = {}
+nick_etpn_custom_input_18 = {}
+nick_etpn_custom_input_19 = {}
+nick_etpn_custom_input_20 = {}
 nick_etpn_none_wen = {}
 nick_etpn_none_wu = {}
 nick_etpn_none_jing = {}

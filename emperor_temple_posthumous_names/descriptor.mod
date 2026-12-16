@@ -7,3 +7,4 @@ tags={
 name="皇帝庙号 谥号MOD"
 picture="thumbnail.png"
 supported_version="1.21.*"
+remote_file_id="3856116223"

@@ -161,50 +161,150 @@ etpn_events.0003 = {
 		animation = idle
 	}
 
-	widget = {
-		gui = "event_window_widget_enter_text"
-		container = "dynamic_birth_name"
-		controller = {
-			type = text
-			data = {
-				key = etpn_custom_input
-				default = {
-					localization_key = etpn_custom_input_default
-				}
-			}
+	# 建立一個「尊號載體」角色：玩家在輸入框中改的是它的名字，
+	# 最終稱號文字由它的名字提供（原版只有取名控件能讓玩家輸入任意文字）
+	immediate = {
+		create_character = {
+			name = etpn_custom_input_default
+			age = 30
+			gender = male
+			culture = root.culture
+			faith = root.faith
+			location = root.capital_province
+			dynasty = none
+			save_scope_as = etpn_name_holder
 		}
+	}
+
+	widget = {
+		gui = "event_window_widget_name_child"
+		container = "dynamic_birth_name"
+		controller = name_character
+		name = name_character
+		setup_scope = { scope:etpn_name_holder = { save_scope_as = name_character_target } }
 	}
 
 	option = {
 		name = etpn_events.0003.a
-		scope:deceased_emperor = {
-			if = {
-				limit = {
-					root = { has_variable = etpn_custom_input }
-					exists = dynasty
-				}
-				dynasty = {
-					set_variable = {
-						name = etpn_custom_input
-						value = root.var:etpn_custom_input
-					}
-				}
-				give_nickname = nick_etpn_custom_input
-			}
-			else = {
-				etpn_apply_honorific_effect = {
-					TEMPLE = root.var:etpn_rec1_temple
-					POST = root.var:etpn_rec1_post
-				}
-			}
+		# 已故角色與王朝範圍都不能存變數，改用全域變數；
+		# 以輪替的 20 個欄位保存各位先帝的自訂尊號，互不覆蓋
+		if = {
+			limit = { NOT = { has_global_variable = etpn_custom_slot } }
+			set_global_variable = { name = etpn_custom_slot value = 0 }
 		}
-		root = { remove_variable = etpn_custom_input }
+		change_global_variable = { name = etpn_custom_slot add = 1 }
+		if = {
+			limit = { global_var:etpn_custom_slot > 20 }
+			set_global_variable = { name = etpn_custom_slot value = 1 }
+		}
+		if = {
+			limit = { global_var:etpn_custom_slot = 1 }
+			set_global_variable = { name = etpn_custom_holder_1 value = scope:etpn_name_holder }
+			scope:deceased_emperor = { give_nickname = nick_etpn_custom_input_1 }
+		}
+		else_if = {
+			limit = { global_var:etpn_custom_slot = 2 }
+			set_global_variable = { name = etpn_custom_holder_2 value = scope:etpn_name_holder }
+			scope:deceased_emperor = { give_nickname = nick_etpn_custom_input_2 }
+		}
+		else_if = {
+			limit = { global_var:etpn_custom_slot = 3 }
+			set_global_variable = { name = etpn_custom_holder_3 value = scope:etpn_name_holder }
+			scope:deceased_emperor = { give_nickname = nick_etpn_custom_input_3 }
+		}
+		else_if = {
+			limit = { global_var:etpn_custom_slot = 4 }
+			set_global_variable = { name = etpn_custom_holder_4 value = scope:etpn_name_holder }
+			scope:deceased_emperor = { give_nickname = nick_etpn_custom_input_4 }
+		}
+		else_if = {
+			limit = { global_var:etpn_custom_slot = 5 }
+			set_global_variable = { name = etpn_custom_holder_5 value = scope:etpn_name_holder }
+			scope:deceased_emperor = { give_nickname = nick_etpn_custom_input_5 }
+		}
+		else_if = {
+			limit = { global_var:etpn_custom_slot = 6 }
+			set_global_variable = { name = etpn_custom_holder_6 value = scope:etpn_name_holder }
+			scope:deceased_emperor = { give_nickname = nick_etpn_custom_input_6 }
+		}
+		else_if = {
+			limit = { global_var:etpn_custom_slot = 7 }
+			set_global_variable = { name = etpn_custom_holder_7 value = scope:etpn_name_holder }
+			scope:deceased_emperor = { give_nickname = nick_etpn_custom_input_7 }
+		}
+		else_if = {
+			limit = { global_var:etpn_custom_slot = 8 }
+			set_global_variable = { name = etpn_custom_holder_8 value = scope:etpn_name_holder }
+			scope:deceased_emperor = { give_nickname = nick_etpn_custom_input_8 }
+		}
+		else_if = {
+			limit = { global_var:etpn_custom_slot = 9 }
+			set_global_variable = { name = etpn_custom_holder_9 value = scope:etpn_name_holder }
+			scope:deceased_emperor = { give_nickname = nick_etpn_custom_input_9 }
+		}
+		else_if = {
+			limit = { global_var:etpn_custom_slot = 10 }
+			set_global_variable = { name = etpn_custom_holder_10 value = scope:etpn_name_holder }
+			scope:deceased_emperor = { give_nickname = nick_etpn_custom_input_10 }
+		}
+		else_if = {
+			limit = { global_var:etpn_custom_slot = 11 }
+			set_global_variable = { name = etpn_custom_holder_11 value = scope:etpn_name_holder }
+			scope:deceased_emperor = { give_nickname = nick_etpn_custom_input_11 }
+		}
+		else_if = {
+			limit = { global_var:etpn_custom_slot = 12 }
+			set_global_variable = { name = etpn_custom_holder_12 value = scope:etpn_name_holder }
+			scope:deceased_emperor = { give_nickname = nick_etpn_custom_input_12 }
+		}
+		else_if = {
+			limit = { global_var:etpn_custom_slot = 13 }
+			set_global_variable = { name = etpn_custom_holder_13 value = scope:etpn_name_holder }
+			scope:deceased_emperor = { give_nickname = nick_etpn_custom_input_13 }
+		}
+		else_if = {
+			limit = { global_var:etpn_custom_slot = 14 }
+			set_global_variable = { name = etpn_custom_holder_14 value = scope:etpn_name_holder }
+			scope:deceased_emperor = { give_nickname = nick_etpn_custom_input_14 }
+		}
+		else_if = {
+			limit = { global_var:etpn_custom_slot = 15 }
+			set_global_variable = { name = etpn_custom_holder_15 value = scope:etpn_name_holder }
+			scope:deceased_emperor = { give_nickname = nick_etpn_custom_input_15 }
+		}
+		else_if = {
+			limit = { global_var:etpn_custom_slot = 16 }
+			set_global_variable = { name = etpn_custom_holder_16 value = scope:etpn_name_holder }
+			scope:deceased_emperor = { give_nickname = nick_etpn_custom_input_16 }
+		}
+		else_if = {
+			limit = { global_var:etpn_custom_slot = 17 }
+			set_global_variable = { name = etpn_custom_holder_17 value = scope:etpn_name_holder }
+			scope:deceased_emperor = { give_nickname = nick_etpn_custom_input_17 }
+		}
+		else_if = {
+			limit = { global_var:etpn_custom_slot = 18 }
+			set_global_variable = { name = etpn_custom_holder_18 value = scope:etpn_name_holder }
+			scope:deceased_emperor = { give_nickname = nick_etpn_custom_input_18 }
+		}
+		else_if = {
+			limit = { global_var:etpn_custom_slot = 19 }
+			set_global_variable = { name = etpn_custom_holder_19 value = scope:etpn_name_holder }
+			scope:deceased_emperor = { give_nickname = nick_etpn_custom_input_19 }
+		}
+		else_if = {
+			limit = { global_var:etpn_custom_slot = 20 }
+			set_global_variable = { name = etpn_custom_holder_20 value = scope:etpn_name_holder }
+			scope:deceased_emperor = { give_nickname = nick_etpn_custom_input_20 }
+		}
+		# 注意：此處不立刻讓載體角色消失，避免控件尚未把輸入的名字寫入就被處理
 		add_prestige = 100
 	}
-
 	option = {
 		name = etpn_events.0003.b
-		root = { remove_variable = etpn_custom_input }
+		scope:etpn_name_holder = {
+			death = { death_reason = death_vanished }
+		}
 		trigger_event = etpn_events.0002
 	}
 }
